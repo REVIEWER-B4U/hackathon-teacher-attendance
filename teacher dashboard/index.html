@@ -1,0 +1,2893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Teacher Dashboard - DPCE</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <style>
+    :root{
+      --sidebar-w: 240px;
+      --bg-a: #0a0e1a;
+      --bg-b: #141b2d;
+      --surface: rgba(255,255,255,0.05);
+      --muted: #94a3b8;
+      --card-shadow: rgba(0,0,0,0.4);
+      --accent-1: linear-gradient(135deg,#10b981 0%, #059669 100%);
+      --accent-2: linear-gradient(135deg,#3b82f6 0%, #1d4ed8 100%);
+      --accent-3: linear-gradient(135deg,#f59e0b 0%, #d97706 100%);
+      --accent-4: linear-gradient(135deg,#8b5cf6 0%, #7c3aed 100%);
+      --glass: rgba(255,255,255,0.04);
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --border: rgba(255,255,255,0.08);
+      --hover: rgba(255,255,255,0.06);
+    }
+
+    .light-theme{
+      --bg-a: #fefefe;
+      --bg-b: #f8fafc;
+      --surface: rgba(15,23,42,0.03);
+      --muted: #64748b;
+      --card-shadow: rgba(15,23,42,0.08);
+      --accent-1: linear-gradient(135deg,#059669 0%, #047857 100%);
+      --accent-2: linear-gradient(135deg,#2563eb 0%, #1d4ed8 100%);
+      --accent-3: linear-gradient(135deg,#d97706 0%, #b45309 100%);
+      --accent-4: linear-gradient(135deg,#7c3aed 0%, #6d28d9 100%);
+      --glass: rgba(15,23,42,0.02);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --border: rgba(15,23,42,0.08);
+      --hover: rgba(15,23,42,0.04);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+
+    /* Improved control contrast for dark theme */
+    select, input[type="date"], input[type="file"], input, textarea {
+      background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+      transition: box-shadow .15s ease, border-color .15s ease;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(59,130,246,0.08);
+      border-color: rgba(59,130,246,0.6);
+    }
+
+    /* Force dropdown text to black for readability (override inline styles) */
+    select, select option {
+      color: #000 !important;
+      background: #fff !important;
+    }
+
+    html,body{height:100%}
+    body{
+      min-height:100vh;
+      height:100vh;
+      background: linear-gradient(180deg,var(--bg-a), var(--bg-b));
+      color:var(--text);
+      display:flex;
+      transition: background .35s ease, color .35s ease;
+      overflow:hidden;
+    }
+
+    .sidebar{
+      width:var(--sidebar-w);
+      min-width:var(--sidebar-w);
+      background: var(--bg-b);
+      padding:24px 20px;
+      border-right: 1px solid var(--border);
+      position:sticky;
+      top:0;
+      height:100vh;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+      z-index:95;
+    }
+
+    .brand{
+      font-weight:700;
+      letter-spacing:0.2px;
+      font-size:18px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:6px;
+    }
+
+    .logo {
+      width:40px;height:40px;border-radius:12px;
+      background: var(--accent-3);
+      display:inline-block;
+      box-shadow: 0 4px 12px rgba(245,158,11,0.3);
+    }
+
+    nav{margin-top:16px;flex:1;overflow:auto}
+    .nav-item{
+      display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:12px;color:var(--muted);
+      text-decoration:none;cursor:pointer;
+      transition: all .2s ease;
+      user-select:none;
+      margin-bottom:4px;
+      font-weight:500;
+    }
+    .nav-item:hover{ 
+      background:var(--hover); 
+      color:var(--text); 
+      transform: translateX(4px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .nav-item.active{ 
+      background: var(--accent-3); 
+      color: white; 
+      box-shadow: 0 4px 16px rgba(245,158,11,0.3);
+      transform: translateX(4px);
+    }
+
+    .nav-label{font-size:15px}
+    .sidebar .bottom {
+      margin-top:auto;
+      font-size:13px;color:var(--muted);
+    }
+
+    .main {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      min-height:100vh;
+      overflow-y:auto;
+      overflow-x:hidden;
+    }
+
+    .topbar{
+      height:72px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:12px 28px;
+      background: var(--bg-a);
+      border-bottom:1px solid var(--border);
+      position:sticky; top:0; z-index:40;
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-left{display:flex;align-items:center;gap:12px}
+    .hamburger {
+      display:none;
+      width:44px;height:44px;border-radius:10px;background:var(--glass);border:none;color:var(--text);
+      align-items:center;justify-content:center;font-size:20px;cursor:pointer;
+    }
+
+    .topbar .search {
+      display:flex;align-items:center;gap:8px;
+      background:var(--glass);padding:8px 10px;border-radius:999px;
+      border:1px solid rgba(255,255,255,0.02);
+      min-width:240px;max-width:420px;
+    }
+    .topbar .search input{
+      border:0;background:transparent;outline:none;color:var(--text);
+      width:100%;
+    }
+
+    .topbar-right{display:flex;align-items:center;gap:12px}
+
+    .icon-btn{
+      width:44px;height:44px;border-radius:12px;background:var(--glass);
+      display:flex;align-items:center;justify-content:center;border:0;
+      cursor:pointer;color:var(--text);transition:all 0.2s ease;
+      border:1px solid var(--border);
+    }
+    .icon-btn:hover{
+      background:var(--hover);transform:translateY(-2px);
+      box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .avatar{
+      width:44px;height:44px;border-radius:50%;border:2px solid var(--border);
+      background:var(--accent-3);
+      display:flex;align-items:center;justify-content:center;cursor:pointer;
+      font-weight:700;color:white;font-size:16px;
+      transition:all 0.2s ease;box-shadow:0 2px 8px rgba(245,158,11,0.3);
+    }
+    .avatar:hover{
+      transform:translateY(-2px);box-shadow:0 4px 16px rgba(245,158,11,0.4);
+    }
+
+    .theme-toggle{
+      width:44px;height:44px;border-radius:10px;background:linear-gradient(90deg,#111, #2b2b2b);
+      display:grid;place-items:center;border:0;cursor:pointer;color:#fff;font-size:14px;
+    }
+
+    .content-wrapper{
+      width:100%;
+      max-width:1200px;
+      margin:24px auto;
+      padding:0 24px 40px;
+      flex:1;
+    }
+
+    .greeting{
+      display:flex;justify-content:space-between;align-items:flex-start;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .greeting h1{font-size:20px;margin-bottom:6px}
+    .greeting p{color:var(--muted);font-size:14px;margin-top:2px}
+
+    .cards{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+      gap:18px;
+    }
+
+    .card{
+      background: var(--surface);
+      padding:24px;border-radius:16px;box-shadow:0 4px 20px var(--card-shadow);
+      transition:all .3s ease;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .card:hover{
+      transform:translateY(-8px);
+      box-shadow:0 12px 40px var(--card-shadow);
+      border-color: rgba(245,158,11,0.2);
+    }
+
+    .card .title{font-size:13px;color:var(--muted);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+    .card .big{font-size:28px;font-weight:800;color:var(--text);margin-bottom:8px}
+
+    .prog-wrap{
+      margin-top:16px;background:var(--border);height:8px;border-radius:8px;overflow:hidden;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .prog {
+      height:100%;border-radius:8px;width:80%;
+      transition: width 1s ease;
+      position:relative;
+    }
+
+    .grid-2col{
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:24px;
+      margin-top:20px;
+      align-items:start;
+    }
+
+    .class-schedule{
+      margin-top:20px;border-radius:16px;padding:24px;
+      background:var(--surface);border:1px solid var(--border);
+      box-shadow:0 4px 20px var(--card-shadow);
+    }
+    .class-schedule h3{margin-bottom:16px;color:var(--text);font-weight:700}
+    .schedule{display:flex;flex-direction:column;gap:12px}
+    .slot{
+      display:flex;justify-content:space-between;padding:16px;border-radius:12px;
+      background:var(--hover);align-items:center;
+      transition:all 0.2s ease;border:1px solid var(--border);
+    }
+    .slot:hover{transform:translateX(4px);box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+    .slot .time{font-weight:700;color:var(--text)}
+    .slot .sub{color:var(--muted);font-size:14px;font-weight:500}
+
+    .student-list{
+      background: var(--surface);
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px var(--card-shadow);
+      margin-top: 20px;
+      border: 1px solid var(--border);
+    }
+    
+    .student-list h3 {
+      margin-bottom: 16px;
+      color: var(--text);
+      font-weight: 700;
+    }
+    
+    .students {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .student {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--hover);
+      align-items: center;
+      transition: all 0.2s ease;
+      border: 1px solid var(--border);
+    }
+    
+    .student:hover {
+      transform: translateX(4px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .student .name {
+      font-weight: 600;
+      color: var(--text);
+    }
+    
+    .student .status {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 12px;
+      background: var(--accent-1);
+      color: white;
+    }
+
+    .quick-action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      z-index: 1000;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      max-width: 300px;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification.success {
+      border-left: 4px solid var(--accent-1);
+    }
+
+    .notification.warning {
+      border-left: 4px solid var(--accent-3);
+    }
+
+    .notification.info {
+      border-left: 4px solid var(--accent-2);
+    }
+
+    .current-class {
+      background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(16,185,129,0.1)) !important;
+      border: 2px solid var(--accent-3) !important;
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    @media (max-width:880px){
+      .sidebar{display:none;position:fixed;left:0;top:0;z-index:120;height:100vh}
+      .sidebar.mobile-open{display:block;width:80vw;max-width:300px;box-shadow:6px 0 24px rgba(0,0,0,0.4);z-index:120}
+      .hamburger{display:flex}
+      .topbar .search{display:none}
+      .grid-2col{grid-template-columns:1fr}
+      .content-wrapper{max-width:100%;padding:0 12px 60px}
+      .cards{grid-template-columns:1fr 1fr;gap:12px}
+      .card{padding:14px}
+      .card .big{font-size:18px}
+      /* Hide clock on mobile */
+      #current-time{display:none}
+      /* Notes modal mobile layout */
+      #notes-modal .notes-container{width:100% !important;height:100% !important;max-height:100vh !important;border-radius:0 !important}
+      #notes-modal .notes-grid{grid-template-columns:1fr !important}
+      #notes-modal .notes-grid > div:first-child{max-height:40vh;overflow:auto}
+      #notes-modal .notes-grid > div:last-child{min-height:0}
+      #notes-modal .ntb{padding:6px 8px}
+    }
+
+    .muted{color:var(--muted)}
+    a{color:inherit}
+    button{background:none;border:0}
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" aria-label="Main sidebar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <div style="font-size:15px;font-weight:700;color:var(--text)">Dr. Sarah Johnson</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">Teacher ID: T12345</div>
+      </div>
+    </div>
+
+  <!-- Send Notes Modal -->
+  <div id="send-notes-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1200;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:var(--bg-b);padding:20px;border-radius:12px;max-width:560px;width:100%;border:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="font-weight:700;color:var(--text)">Send Notes to Reports</div>
+        <button id="close-send-notes" style="background:var(--accent-3);color:#fff;border:0;padding:6px 10px;border-radius:8px;cursor:pointer">✕</button>
+      </div>
+      <div style="margin-bottom:10px;color:var(--muted);">Select a PDF file to attach as a note. The file will be saved to Reports and available for download.</div>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;">
+        <input id="notes-file-input" type="file" accept="application/pdf" style="flex:1;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text)" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button id="send-notes-cancel" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer">Cancel</button>
+        <button id="send-notes-confirm" style="padding:8px 12px;border-radius:8px;border:0;background:var(--accent-1);color:#fff;cursor:pointer">Send to Reports</button>
+      </div>
+      <div id="send-notes-status" style="margin-top:10px;color:var(--muted);font-size:13px;display:none"></div>
+    </div>
+  </div>
+
+    <nav>
+      <a class="nav-item active" data-section="dashboard" href="index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 13h4v8H3zM8.5 3h4v18h-4zM17 8h4v13h-4z" fill="currentColor" opacity="0.9"/></svg>
+        <div class="nav-label">Dashboard</div>
+      </a>
+
+      <!-- Attendance link removed -->
+
+      <a class="nav-item" data-section="classes" href="../teacher classes/index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2a7 7 0 017 7c0 5-7 13-7 13S5 14 5 9a7 7 0 017-7z" fill="currentColor" opacity="0.9"/></svg>
+        <div class="nav-label">My Classes</div>
+      </a>
+
+      <!-- Students section removed -->
+
+      <a class="nav-item" data-section="grades" href="../teacher grades/index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 3h10v2H7zM7 7h10v2H7zM7 11h10v2H7z" fill="currentColor" opacity="0.9"/></svg>
+        <div class="nav-label">Grades</div>
+      </a>
+
+      <a class="nav-item" data-section="reports" href="../teacher reports/index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8z" fill="currentColor" opacity="0.9"/></svg>
+        <div class="nav-label">Reports</div>
+      </a>
+
+      <a class="nav-item" data-section="settings" href="../teacher setting/index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8z" fill="currentColor" opacity="0.9"/></svg>
+        <div class="nav-label">Settings</div>
+      </a>
+    </nav>
+
+    <div class="bottom muted">
+      © <span id="year"></span> DPCE Teacher Portal
+    </div>
+  </aside>
+
+  <!-- Student QR Scanner Modal -->
+  <div id="qr-scanner-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: var(--bg-b); border-radius: 16px; padding: 24px; max-width: 400px; width: 90%; text-align: center; border: 1px solid var(--border);">
+      <h3 style="margin-bottom: 16px; color: var(--text);">Scan QR Code</h3>
+      <div id="qr-reader" style="width: 100%; max-width: 300px; margin: 0 auto 16px;"></div>
+      <p style="color: var(--muted); font-size: 14px; margin-bottom: 16px;">Point your camera at the QR code to mark attendance</p>
+      <button id="close-scanner-btn" style="padding: 10px 20px; background: var(--accent-3); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Cancel</button>
+    </div>
+  </div>
+
+  <!-- QR Generator & Attendance Modal (Redesigned) -->
+  <div id="qr-generator-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; flex-direction: column;">
+    <div style="background: var(--bg-b); border-radius: 20px; padding: 0; max-width: 900px; width: 95%; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border); box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+      <!-- Header -->
+      <div style="background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%); padding: 24px; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h2 style="color: #fff; margin: 0 0 4px 0; font-size: 24px;">📋 Attendance Management</h2>
+          <p style="color: rgba(255,255,255,0.8); margin: 0; font-size: 13px;">Mark attendance via QR code or manually</p>
+        </div>
+        <button id="close-generator-btn" style="padding: 8px 12px; background: rgba(255,255,255,0.2); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 18px;">✕</button>
+      </div>
+
+      <div style="padding: 24px;">
+        <!-- Selection Row -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+          <div>
+            <label style="display: block; margin-bottom: 8px; color: var(--text); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Select Class</label>
+            <select id="class-selector" style="width: 100%; padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500;">
+              <option value="">Choose a class...</option>
+              <option value="math-a">Mathematics-I (Division A)</option>
+              <option value="physics-b">Physics (Division B)</option>
+              <option value="math-c">Mathematics-II (Division C)</option>
+              <option value="chem-lab">Chemistry Lab (Division A)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display: block; margin-bottom: 8px; color: var(--text); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Select Section</label>
+            <select id="modal-section-selector" style="width: 100%; padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500;">
+              <option value="">Choose section...</option>
+              <option value="A">Section A</option>
+              <option value="B">Section B</option>
+              <option value="C">Section C</option>
+              <option value="D">Section D</option>
+              <option value="E">Section E</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+          <!-- QR Code Section -->
+          <div style="background: var(--hover); padding: 20px; border-radius: 14px; border: 2px solid var(--border);">
+            <h4 style="color: var(--text); margin: 0 0 12px 0; font-size: 16px; font-weight: 700;">🔲 QR Code Scanner</h4>
+            <div id="qr-generator" style="width: 100%; max-width: 280px; margin: 0 auto 16px; min-height: 280px; background: linear-gradient(135deg, rgba(var(--accent-1-rgb),0.1) 0%, rgba(var(--accent-2-rgb),0.1) 100%); border: 3px dashed var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+              <div style="font-size: 56px; margin-bottom: 12px;">📱</div>
+              <div style="color: var(--muted); text-align: center; padding: 0 16px; font-size: 13px; font-weight: 500;">Point camera at QR code</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button id="generate-qr-btn-modal" style="flex: 1; padding: 10px; background: var(--accent-2); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px;">Generate QR</button>
+              <button id="copy-qr-btn" style="flex: 1; padding: 10px; background: var(--accent-1); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px;">Copy Code</button>
+            </div>
+          </div>
+
+          <!-- Manual Attendance Section -->
+          <div style="background: var(--hover); padding: 20px; border-radius: 14px; border: 2px solid var(--border);">
+            <h4 style="color: var(--text); margin: 0 0 12px 0; font-size: 16px; font-weight: 700;">✋ Manual Entry</h4>
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px;">
+              <div>
+                <label style="display: block; margin-bottom: 6px; color: var(--text); font-weight: 600; font-size: 12px;">Subject</label>
+                <select id="qr-subject" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px;"></select>
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 6px; color: var(--text); font-weight: 600; font-size: 12px;">Date</label>
+                <input id="qr-date" type="date" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px;" />
+              </div>
+            </div>
+            
+            <!-- Summary Stats -->
+            <div id="attendance-summary" style="background: linear-gradient(135deg, rgba(var(--accent-1-rgb),0.1) 0%, rgba(var(--accent-3-rgb),0.1) 100%); padding: 14px; border-radius: 10px; margin-bottom: 14px; border: 1px solid var(--border);">
+              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; text-align: center;">
+                <div>
+                  <div style="font-size: 18px; font-weight: 800; color: var(--accent-1);" id="present-count">0</div>
+                  <div style="font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase;">Present</div>
+                </div>
+                <div>
+                  <div style="font-size: 18px; font-weight: 800; color: var(--accent-3);" id="absent-count">0</div>
+                  <div style="font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase;">Absent</div>
+                </div>
+                <div>
+                  <div style="font-size: 18px; font-weight: 800; color: var(--accent-2);" id="total-count">0</div>
+                  <div style="font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase;">Total</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+              <button id="save-attendance-btn" style="flex: 1; padding: 10px; background: var(--accent-1); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px;">✓ Save</button>
+              <button id="reset-attendance-btn" style="flex: 1; padding: 10px; background: var(--accent-3); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px;">↻ Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student List -->
+        <div id="student-list-container" style="display: none;">
+          <h4 style="color: var(--text); margin-bottom: 12px;">📝 Student List</h4>
+          <div id="student-list" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface);">
+            <!-- Student list will be populated here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grade Entry Modal (New Professional UI) -->
+  <div id="grade-entry-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: var(--bg-b); border-radius: 20px; padding: 0; max-width: 900px; width: 95%; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border); box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+      <!-- Header -->
+      <div style="background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent-4) 100%); padding: 24px; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h2 style="color: #fff; margin: 0 0 4px 0; font-size: 24px;">📊 Grade Entry</h2>
+          <p style="color: rgba(255,255,255,0.8); margin: 0; font-size: 13px;">Add grades for students</p>
+        </div>
+        <button id="close-grade-modal" style="padding: 8px 12px; background: rgba(255,255,255,0.2); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 18px;">✕</button>
+      </div>
+
+      <div style="padding: 24px;">
+        <!-- Filter Section -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+          <div>
+            <label style="display: block; margin-bottom: 8px; color: var(--text); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Division</label>
+            <select id="grade-division" style="width: 100%; padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500;">
+              <option value="A">Division A</option>
+              <option value="B">Division B</option>
+              <option value="C">Division C</option>
+            </select>
+          </div>
+          <div>
+            <label style="display: block; margin-bottom: 8px; color: var(--text); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Subject</label>
+            <select id="grade-subject" style="width: 100%; padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500;">
+              <option value="">Select subject...</option>
+              <option value="FPL">FPL</option>
+              <option value="BEE">BEE</option>
+              <option value="EM">EM</option>
+              <option value="Math">Math</option>
+              <option value="Physics">Physics</option>
+            </select>
+          </div>
+          <div>
+            <label style="display: block; margin-bottom: 8px; color: var(--text); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Search Student</label>
+            <input id="grade-search" type="text" placeholder="Roll no. or name..." style="width: 100%; padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px;">
+          </div>
+        </div>
+
+        <!-- Grade Entry Card -->
+        <div id="grade-entry-card" style="background: var(--hover); padding: 20px; border-radius: 14px; border: 2px solid var(--border); margin-bottom: 20px;">
+          <h4 style="color: var(--text); margin: 0 0 18px 0; font-size: 16px; font-weight: 700;">Student Grade Input</h4>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div>
+              <label style="display: block; margin-bottom: 6px; color: var(--text); font-weight: 600; font-size: 12px;">Roll Number</label>
+              <input id="grade-roll" type="text" placeholder="e.g., 101" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);">
+            </div>
+            <div>
+              <label style="display: block; margin-bottom: 6px; color: var(--text); font-weight: 600; font-size: 12px;">Student Name</label>
+              <input id="grade-student-name" type="text" placeholder="Auto-filled" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" readonly>
+            </div>
+          </div>
+
+          <!-- Grade Components -->
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px;">
+            <div>
+              <label style="display: block; margin-bottom: 6px; color: var(--text); font-weight: 600; font-size: 12px; text-transform: uppercase;">CCC-I</label>
+              <input id="grade-ccc1" type="number" min="0" max="10" placeholder="0-10" style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 14px;">
+            </div>
+            <div>
+              <label style="display: block; margin-bottom: 6px; color: var(--text); font-weight: 600; font-size: 12px; text-transform: uppercase;">Internal</label>
+              <input id="grade-internal" type="number" min="0" max="30" placeholder="0-30" style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 14px;">
+            </div>
+            <div>
+              <label style="display: block; margin-bottom: 6px; color: var(--text); font-weight: 600; font-size: 12px; text-transform: uppercase;">Viva</label>
+              <input id="grade-viva" type="number" min="0" max="10" placeholder="0-10" style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 14px;">
+            </div>
+            <div>
+              <label style="display: block; margin-bottom: 6px; color: var(--text); font-weight: 600; font-size: 12px; text-transform: uppercase;">End Exam</label>
+              <input id="grade-end" type="number" min="0" max="50" placeholder="0-50" style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 14px;">
+            </div>
+          </div>
+
+          <!-- Total Score Display -->
+          <div style="background: linear-gradient(135deg, rgba(var(--accent-2-rgb),0.1) 0%, rgba(var(--accent-4-rgb),0.1) 100%); padding: 14px; border-radius: 10px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div style="color: var(--text); font-weight: 600;">Total Score</div>
+            <div style="font-size: 28px; font-weight: 800; color: var(--accent-2);" id="grade-total">0/100</div>
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <button id="save-grade-btn" style="flex: 1; padding: 12px; background: var(--accent-2); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 14px; transition: all 0.2s ease;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">✓ Save Grade</button>
+            <button id="clear-grade-btn" style="flex: 1; padding: 12px; background: var(--accent-3); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 14px;">✕ Clear</button>
+          </div>
+        </div>
+
+        <!-- Recent Grades List -->
+        <div>
+          <h4 style="color: var(--text); margin: 0 0 14px 0; font-size: 16px; font-weight: 700;">Recent Grades</h4>
+          <div id="grade-list-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;">
+            <!-- Grade cards will populate here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="edit-timetable-modal" style="display:none; position:fixed; inset:0; background: rgba(0,0,0,0.7); z-index:1100; align-items:center; justify-content:center; flex-direction:column;">
+    <div style="background:var(--bg-b); border-radius:12px; padding:18px; width:90%; max-width:900px; max-height:85vh; border:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="font-weight:700;color:var(--text);font-size:18px">Edit Timetable</div>
+        <button id="close-edit-timetable" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer">✕ Close</button>
+      </div>
+      
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-weight:600;color:var(--text);font-size:14px">Division</label>
+          <select id="edit-division" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:black;width:120px;cursor:pointer">
+            <option value="A">Division A</option>
+            <option value="B">Division B</option>
+            <option value="C">Division C</option>
+          </select>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <label style="font-weight:600;color:var(--text);font-size:14px">Day</label>
+          <select id="edit-day" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:black;width:140px;cursor:pointer">
+            <option value="0">Sunday</option>
+            <option value="1">Monday</option>
+            <option value="2">Tuesday</option>
+            <option value="3">Wednesday</option>
+            <option value="4">Thursday</option>
+            <option value="5">Friday</option>
+            <option value="6">Saturday</option>
+          </select>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button id="add-period-btn" style="padding:8px 12px;border-radius:8px;background:var(--accent-1);color:#fff;border:0;cursor:pointer;font-weight:700">+ Add Period</button>
+        </div>
+      </div>
+
+      <div style="flex:1; display:flex; flex-direction:column; min-height:0; overflow:hidden;">
+        <div style="font-weight:600;color:var(--text);margin-bottom:8px">Periods for this Day:</div>
+        <div id="edit-periods-container" style="display:flex;flex-direction:column;gap:8px;overflow:auto;padding-right:6px;flex:1"></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <button id="cancel-timetable-btn" style="padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer">Cancel</button>
+        <button id="save-timetable-btn" style="padding:8px 16px;border-radius:8px;background:var(--accent-2);color:#fff;border:0;cursor:pointer;font-weight:700">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes Modal -->
+  <div id="notes-modal" style="display:none; position:fixed; inset:0; background: rgba(0,0,0,0.8); z-index:1000; align-items:center; justify-content:center;">
+    <div class="notes-container" style="background: var(--bg-b); border:1px solid var(--border); border-radius:16px; width:95%; max-width:1000px; max-height:92vh; display:flex; flex-direction:column; overflow:hidden;">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--border);">
+        <div style="font-weight:700">Notes</div>
+        <div style="display:flex; gap:8px; align-items:center">
+          <input id="notes-search" placeholder="Search notes..." style="padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); min-width:220px" />
+          <select id="notes-sort" style="padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text);">
+            <option value="updated-desc">Recently updated</option>
+            <option value="updated-asc">Oldest updated</option>
+            <option value="created-desc">Recently created</option>
+            <option value="created-asc">Oldest created</option>
+            <option value="title-asc">Title A→Z</option>
+            <option value="title-desc">Title Z→A</option>
+          </select>
+          <button id="close-notes-btn" style="padding:8px 10px; background:var(--accent-3); color:white; border-radius:8px; font-weight:600;">✕</button>
+        </div>
+      </div>
+      <div class="notes-grid" style="display:grid; grid-template-columns:320px 1fr; gap:0; flex:1; min-height:0;">
+        <div style="border-right:1px solid var(--border); overflow:auto;">
+          <div style="padding:12px; display:flex; gap:8px;">
+            <button id="new-note-btn" style="flex:1; padding:10px; background:var(--accent-2); color:white; border-radius:8px; font-weight:700;">+ New Note</button>
+          </div>
+          <div id="notes-list" style="padding:8px; display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+        <div style="display:flex; flex-direction:column; min-width:0;">
+          <div style="display:flex; align-items:center; gap:8px; padding:10px; border-bottom:1px solid var(--border); flex-wrap:wrap;">
+            <input id="note-title" placeholder="Title" style="flex:1; min-width:160px; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-weight:700;" />
+            <input id="note-tags" placeholder="tags (comma separated)" style="min-width:160px; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text);" />
+            <input type="color" id="note-color" title="Note color" />
+            <button id="pin-note-btn" title="Pin" style="padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text);">📌</button>
+            <button id="delete-note-btn" title="Delete" style="padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text);">🗑️</button>
+            <button id="export-notes-btn" title="Export" style="padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text);">⬇️ Export</button>
+            <input id="import-notes-input" type="file" accept="application/json" style="display:none" />
+            <button id="import-notes-btn" title="Import" style="padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text);">⬆️ Import</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; padding:8px; border-bottom:1px solid var(--border); flex-wrap:wrap;">
+            <button class="ntb" data-cmd="bold">B</button>
+            <button class="ntb" data-cmd="italic"><i>i</i></button>
+            <button class="ntb" data-cmd="underline"><u>U</u></button>
+            <button class="ntb" data-cmd="strikeThrough"><s>S</s></button>
+            <button class="ntb" data-cmd="insertUnorderedList">• List</button>
+            <button class="ntb" data-cmd="insertOrderedList">1. List</button>
+            <button class="ntb" id="checkbox-list-btn">☑ Checklist</button>
+            <button class="ntb" data-cmd="undo">↶</button>
+            <button class="ntb" data-cmd="redo">↷</button>
+            <button class="ntb" id="link-btn">🔗 Link</button>
+            <input type="color" id="text-color" title="Text color" />
+            <input type="color" id="hilite-color" title="Highlight" />
+            <button class="ntb" id="clear-format-btn">Clear</button>
+          </div>
+          <div id="note-editor" contenteditable="true" style="flex:1; padding:14px; outline:none; overflow:auto; background:var(--surface);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Container -->
+  <div id="notification-container"></div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" aria-label="Open menu">☰</button>
+        <div style="display:flex;flex-direction:column;">
+          <div style="font-weight:700">Teacher Dashboard</div>
+          <div style="font-size:12px;color:var(--muted)">Welcome back, Dr. Johnson</div>
+        </div>
+        <div id="current-time" style="margin-left: 20px; padding: 8px 16px; background: var(--glass); border-radius: 12px; font-family: 'Courier New', monospace; font-weight: 600; border: 1px solid var(--border);">
+          <div id="time-display" style="font-size: 18px; color: var(--text);"></div>
+          <div id="date-display" style="font-size: 12px; color: var(--muted); margin-top: 2px;"></div>
+        </div>
+      </div>
+
+      <div class="topbar-right" style="display:flex;align-items:center;gap:12px">
+        <div class="search" title="Search">
+          <svg width="16" height="16" viewBox="0 0 24 24" style="opacity:.8"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          <input id="searchInput" placeholder="Search students, classes..." aria-label="Search" />
+        </div>
+
+        <button class="icon-btn" id="generate-qr-btn" title="Generate QR Code" aria-label="Generate QR Code">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M3 7V3h4M21 3h-4v4M3 17v4h4M21 17v4h-4M8 12h8M12 8v8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="9" y="9" width="6" height="6" fill="currentColor" opacity="0.3"/>
+          </svg>
+        </button>
+
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">🌓</button>
+
+        <div style="position:relative">
+          <div class="avatar" id="avatarBtn" title="Account menu" aria-label="Account">SJ</div>
+          <div id="profileMenu" style="display:none; position:absolute;right:0;top:48px; background:var(--surface); color:var(--text); padding:10px;border-radius:10px; min-width:160px; box-shadow:0 10px 30px rgba(0,0,0,0.3)">
+            <div style="font-weight:700;margin-bottom:6px">Dr. Sarah Johnson</div>
+            <div class="muted" style="font-size:13px;margin-bottom:8px">sarah.johnson@dpce.edu</div>
+            <hr style="border:0;height:1px;background:rgba(255,255,255,0.02);margin:6px 0"/>
+            <div style="font-size:14px;cursor:pointer" id="logoutBtn">Logout</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- content wrapper-->
+    <main class="content-wrapper">
+      <div class="greeting">
+        <div>
+          <h1>Teacher Dashboard</h1>
+          <p class="muted">Manage your classes, students, and attendance</p>
+        </div>
+      </div>
+
+      <!-- Two-column layout -->
+      <div class="grid-2col">
+        <div>
+          <div class="cards">
+            <div class="card">
+              <div class="title">Total Students</div>
+              <div class="big" id="total-students">0 Students</div>
+              <div class="prog-wrap"><div class="prog" id="total-students-prog" style="width:0%;background:var(--accent-1)"></div></div>
+            </div>
+
+            <div class="card">
+              <div class="title">Classes Today</div>
+              <div class="big">4 Classes</div>
+              <div class="prog-wrap"><div class="prog" style="width:80%;background:var(--accent-2)"></div></div>
+            </div>
+
+            <div class="card">
+              <div class="title">Attendance Rate</div>
+              <div class="big" id="attendance-rate">0%</div>
+              <div class="prog-wrap"><div class="prog" id="attendance-rate-prog" style="width:0%;background:var(--accent-3)"></div></div>
+            </div>
+            
+            <div class="card">
+              <div class="title">Pending Grades</div>
+              <div class="big" id="pending-grades">0 Papers</div>
+              <div class="prog-wrap"><div class="prog" id="pending-grades-prog" style="width:0%;background:var(--accent-4)"></div></div>
+            </div>
+          </div>
+
+          <!-- Today's Classes -->
+          <div class="class-schedule">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap:8px; margin-bottom: 16px; flex-wrap:wrap;">
+              <h3 id="todayScheduleDay">Today's Classes</h3>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <select id="divisionSelector" style="padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px;">
+                  <option value="A">Division A</option>
+                  <option value="B">Division B</option>
+                  <option value="C">Division C</option>
+                </select>
+                <button id="editTimetableBtn" style="padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:var(--hover); color:var(--text); font-weight:600;">✏️ Edit Timetable</button>
+              </div>
+            </div>
+            <div class="schedule" id="scheduleContainer"></div>
+          </div>
+
+          <!-- Student List -->
+          <div class="student-list">
+            <h3>Recent Attendance</h3>
+            <div class="students">
+              <div class="student">
+                <div class="name">Krushna Saruk</div>
+                <div class="status">Present</div>
+              </div>
+              <div class="student">
+                <div class="name">Priya Sharma</div>
+                <div class="status">Present</div>
+              </div>
+              <div class="student">
+                <div class="name">Raj Patel</div>
+                <div class="status">Absent</div>
+              </div>
+              <div class="student">
+                <div class="name">Anita Singh</div>
+                <div class="status">Present</div>
+              </div>
+              <div class="student">
+                <div class="name">Vikram Kumar</div>
+                <div class="status">Late</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- right column -->
+        <aside>
+          <!-- Quick Actions -->
+          <div class="card" style="margin-bottom:20px">
+            <div class="title">Quick Actions</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+              <button class="quick-action-btn" id="mark-attendance-btn" style="padding:12px;background:var(--accent-1);color:white;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s ease;">
+                📝 Mark Attendance
+              </button>
+              <button class="quick-action-btn" id="add-grade-btn" style="padding:12px;background:var(--accent-2);color:white;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s ease;">
+                📊 Add Grade
+              </button>
+              <button class="quick-action-btn" id="send-notice-btn" style="padding:12px;background:var(--accent-3);color:white;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s ease;">
+                📝 Send Notes
+              </button>
+          <button class="quick-action-btn" id="view-reports-btn" style="padding:12px;background:var(--accent-4);color:white;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s ease;">
+            📈 Reports
+          </button>
+          <button class="quick-action-btn" id="scan-qr-btn" style="padding:12px;background:var(--accent-2);color:white;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s ease;">
+            📱 Scan QR
+          </button>
+          <button class="quick-action-btn" id="bulk-attendance-btn" style="padding:12px;background:var(--accent-1);color:white;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s ease;">
+            🗓️ Bulk Attendance
+          </button>
+            </div>
+          </div>
+
+          <!-- Current Class Status -->
+          <div class="card" style="margin-bottom:20px">
+            <div class="title">Current Status</div>
+            <div id="current-class-status" style="margin-top:12px;padding:16px;background:var(--hover);border-radius:12px;border-left:4px solid var(--accent-2)">
+              <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px">Next Class</div>
+              <div style="color:var(--muted);font-size:14px">Mathematics-I (Div A)</div>
+              <div style="color:var(--muted);font-size:12px;margin-top:4px">In 15 minutes</div>
+            </div>
+          </div>
+
+          <!-- Class Statistics -->
+          <div class="card" style="margin-bottom:20px">
+            <div class="title">Class Statistics</div>
+            <div style="display:flex;gap:16px;align-items:center;margin-top:16px">
+              <div style="flex:1;text-align:center;padding:16px;background:var(--hover);border-radius:12px">
+                <div style="font-size:24px;font-weight:800;color:var(--text)">94.2%</div>
+                <div style="color:var(--muted);font-size:12px;margin-top:4px">Avg Attendance</div>
+              </div>
+              <div style="flex:1;text-align:center;padding:16px;background:var(--hover);border-radius:12px">
+                <div style="font-size:24px;font-weight:800;color:var(--text)">8</div>
+                <div style="color:var(--muted);font-size:12px;margin-top:4px">Active Classes</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="title">Teacher Details</div>
+            <div style="margin-top:12px" class="muted">Department</div>
+            <div style="margin-bottom:8px">Mathematics</div>
+
+            <div class="muted">Employee ID</div>
+            <div style="margin-bottom:8px">T12345</div>
+
+            <div class="muted">Experience</div>
+            <div>12 Years</div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Notes quick entry card -->
+  <div style="position:fixed; right:20px; bottom:20px; z-index:50; display:flex; gap:8px;">
+    <button id="open-notes-fab" title="Open Notes" aria-label="Open Notes" style="width:auto; padding:12px 14px; display:flex; align-items:center; gap:8px; background: var(--accent-2); color: #fff; border: none; border-radius:12px; font-weight:700; box-shadow:0 8px 24px rgba(0,0,0,0.25);">
+      🗒️ <span style="font-size:13px;">Notes</span>
+    </button>
+  </div>
+
+  <!-- Edit Timetable Modal -->
+
+
+  <!-- Bulk Attendance Modal -->
+  <div id="bulk-attendance-modal" style="display:none; position:fixed; inset:0; background: rgba(0,0,0,0.7); z-index:1000; align-items:center; justify-content:center;">
+    <div style="background: var(--bg-b); border:1px solid var(--border); border-radius:16px; width:95%; max-width:840px; max-height:92vh; overflow:auto;">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--border)">
+        <div style="font-weight:700">Bulk Attendance</div>
+        <button id="bulk-close-btn" style="padding:6px 10px; border-radius:8px; background:var(--accent-3); color:#fff; font-weight:600">✕</button>
+      </div>
+      <div style="display:flex; gap:12px; padding:12px; flex-wrap:wrap; align-items:center">
+        <label style="min-width:60px">Class</label>
+        <select id="bulk-class" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text)"></select>
+        <label style="min-width:70px">Student</label>
+        <select id="bulk-student" style="min-width:220px; padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text)"></select>
+        <label style="min-width:70px">Subject</label>
+        <select id="bulk-subject" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text)"></select>
+        <label style="min-width:60px">Status</label>
+        <select id="bulk-status" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text)">
+          <option value="present">Present</option>
+          <option value="absent">Absent</option>
+        </select>
+        <div style="margin-left:auto; display:flex; gap:8px; align-items:center">
+          <button id="bulk-prev" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--hover); color:var(--text)">◀</button>
+          <div id="bulk-month-label" class="muted" style="min-width:160px; text-align:center"></div>
+          <button id="bulk-next" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--hover); color:var(--text)">▶</button>
+        </div>
+      </div>
+      <div style="padding:12px">
+        <div id="bulk-calendar" style="display:grid; grid-template-columns: repeat(7, 1fr); gap:8px"></div>
+        <div class="muted" style="margin-top:8px; font-size:12px">Tap dates to toggle selection. Green = selected.</div>
+        <div style="display:flex; gap:8px; margin-top:12px; justify-content:flex-end">
+          <button id="bulk-clear" style="padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:var(--hover); color:var(--text)">Clear</button>
+          <button id="bulk-save" style="padding:8px 12px; border-radius:8px; background:var(--accent-1); color:#fff; font-weight:700">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Teacher Dashboard JavaScript
+    document.addEventListener('DOMContentLoaded', () => {
+      // Student data for different classes
+      const classData = {
+        'math-a': {
+          name: 'Mathematics-I (Division A)',
+          students: [
+            { id: 1, name: 'Krushna Saruk', roll: 'A001', email: 'krushna@dpce.edu', phone: '9876543210' },
+            { id: 2, name: 'Priya Sharma', roll: 'A002', email: 'priya@dpce.edu', phone: '9876543211' },
+            { id: 3, name: 'Raj Patel', roll: 'A003', email: 'raj@dpce.edu', phone: '9876543212' },
+            { id: 4, name: 'Anita Singh', roll: 'A004', email: 'anita@dpce.edu', phone: '9876543213' },
+            { id: 5, name: 'Vikram Kumar', roll: 'A005', email: 'vikram@dpce.edu', phone: '9876543214' }
+          ]
+        },
+        'physics-b': {
+          name: 'Physics (Division B)',
+          students: [
+            { id: 6, name: 'Suresh Reddy', roll: 'B001', email: 'suresh@dpce.edu', phone: '9876543215' },
+            { id: 7, name: 'Meera Joshi', roll: 'B002', email: 'meera@dpce.edu', phone: '9876543216' },
+            { id: 8, name: 'Arjun Gupta', roll: 'B003', email: 'arjun@dpce.edu', phone: '9876543217' },
+            { id: 9, name: 'Kavya Iyer', roll: 'B004', email: 'kavya@dpce.edu', phone: '9876543218' },
+            { id: 10, name: 'Rohit Verma', roll: 'B005', email: 'rohit@dpce.edu', phone: '9876543219' }
+          ]
+        },
+        'math-c': {
+          name: 'Mathematics-II (Division C)',
+          students: [
+            { id: 11, name: 'Deepak Sharma', roll: 'C001', email: 'deepak@dpce.edu', phone: '9876543220' },
+            { id: 12, name: 'Sneha Agarwal', roll: 'C002', email: 'sneha@dpce.edu', phone: '9876543221' },
+            { id: 13, name: 'Amit Kumar', roll: 'C003', email: 'amit@dpce.edu', phone: '9876543222' },
+            { id: 14, name: 'Pooja Nair', roll: 'C004', email: 'pooja@dpce.edu', phone: '9876543223' },
+            { id: 15, name: 'Rahul Singh', roll: 'C005', email: 'rahul@dpce.edu', phone: '9876543224' }
+          ]
+        },
+        'chem-lab': {
+          name: 'Chemistry Lab (Division A)',
+          students: [
+            { id: 16, name: 'Neha Gupta', roll: 'A006', email: 'neha@dpce.edu', phone: '9876543225' },
+            { id: 17, name: 'Karan Malhotra', roll: 'A007', email: 'karan@dpce.edu', phone: '9876543226' },
+            { id: 18, name: 'Shreya Jain', roll: 'A008', email: 'shreya@dpce.edu', phone: '9876543227' },
+            { id: 19, name: 'Aditya Rao', roll: 'A009', email: 'aditya@dpce.edu', phone: '9876543228' },
+            { id: 20, name: 'Divya Reddy', roll: 'A010', email: 'divya@dpce.edu', phone: '9876543229' }
+          ]
+        }
+      };
+
+      // Timetable data (default). 0=Sunday ... 6=Saturday
+      const timetableData = {
+        A: {
+            1: {
+                day: "Monday",
+                schedule: [
+                    { time: "9:00 - 10:00", subject: "M-I" },
+                    { time: "10:00 - 11:00", subject: "BEE" },
+                    { time: "11:00 - 11:15", subject: "LUNCH", isBreak: true },
+                    { time: "11:15 - 1:15", subject: "A1-M-I / A2-BEE / A3-PHY" },
+                    { time: "01:15 - 02:00", subject: "LUNCH", isBreak: true },
+                    { time: "02:00 - 04:00", subject: "A1-M-I / A2-FPL / A3-PCS" },
+                ]
+            },
+            2: {
+                day: "Tuesday",
+                schedule: [
+                    { time: "9:00 - 10:00", subject: "FPL" },
+                    { time: "10:00 - 11:00", subject: "EM" },
+                    { time: "11:00 - 11:15", subject: "LUNCH", isBreak: true },
+                    { time: "11:15 - 12:15", subject: "PHY" },
+                    { time: "12:15 - 01:15", subject: "M-I" },
+                    { time: "01:15 - 02:00", subject: "Long Break", isBreak: true },
+                    { time: "02:00 - 03:00", subject: "DTIL" },
+                    { time: "03:00 - 04:00", subject: "BEE" },
+                ]
+            },
+            3: {
+                day: "Wednesday",
+                schedule: [
+                    { time: "09:00 - 10:00", subject: "EM" },
+                    { time: "10:00 - 11:00", subject: "PHY" },
+                    { time: "11:00 - 11:15", subject: "LUNCH", isBreak: true },
+                    { time: "11:15 - 01:15", subject: "A1-PCS / A2-M-I / A3-FPL" },
+                    { time: "01:15 - 02:00", subject: "Long Break", isBreak: true },
+                    { time: "02:00 - 03:00", subject: "M-I" },
+                    { time: "03:00 - 04:00", subject: "EM" },
+                ]
+            },
+            4: {
+                day: "Thursday",
+                schedule: [
+                    { time: "09:00 - 11:00", subject: "A1-BEE / A2-PHY / A3-EM" },
+                    { time: "11:00 - 11:15", subject: "LUNCH", isBreak: true },
+                    { time: "11:15 - 01:15", subject: "A1-PHY / A2-EM / A3-BEE" },
+                    { time: "01:15 - 02:00", subject: "Short Break", isBreak: true },
+                    { time: "02:00 - 03:00", subject: "DTIL" },
+                    { time: "03:00 - 04:00", subject: "Extra" },
+                ]
+            },
+            5: {
+                day: "Friday",
+                schedule: [
+                    { time: "9:00 - 10:00", subject: "BEE" },
+                    { time: "10:00 - 11:00", subject: "PHY" },
+                    { time: "11:00 - 11:15", subject: "Short Break", isBreak: true },
+                    { time: "11:15 - 01:15", subject: "A1-FPL / A2-PCS / A3-M-I" },
+                    { time: "01:30 - 02:00", subject: "LUNCH", isBreak: true },
+                    { time: "02:00 - 03:00", subject: "FPL" },
+                    { time: "03:00 - 04:00", subject: "TG" },
+                ]
+            },
+            6: {
+                day: "Saturday",
+                schedule: [ { time: "09:00 - 04:00", subject: "CCC-I" } ]
+            },
+            0: { day: "Sunday", schedule: [ { time: "All Day", subject: "Weekend Holiday!" } ] }
+        },
+        B: {
+            1: { day: "Monday", schedule: [ { time: "9:00 - 10:00", subject: "EM" }, { time: "10:00 - 11:00", subject: "FPL" }, { time: "11:00 - 11:15", subject: "Morning Break", isBreak: true }, { time: "11:15 - 12:15", subject: "PHY" }, { time: "12:15 - 01:15", subject: "M-I" }, { time: "01:15 - 02:00", subject: "Lunch", isBreak: true }, { time: "02:00 - 04:00", subject: "A1-EM/A2-BEE/A3-PHY" } ] },
+            2: { day: "Tuesday", schedule: [ { time: "9:00 - 11:00", subject: "A1-BEE/A2-PHY/A3-EM" }, { time: "11:00 - 11:15", subject: "Break", isBreak: true }, { time: "11:15 - 12:15", subject: "M-I" }, { time: "12:15 - 01:15", subject: "PHY" }, { time: "01:15 - 02:00", subject: "Lunch", isBreak: true }, { time: "02:00 - 04:00", subject: "A1-M-I/A2-PCS/A3-FPL" } ] },
+            3: { day: "Wednesday", schedule: [ { time: "9:00 - 11:00", subject: "B1-FPL/B2-Lib/B3-PHY" }, { time: "11:00 - 11:15", subject: "Break", isBreak: true }, { time: "11:15 - 12:15", subject: "PHY" }, { time: "12:15 - 01:15", subject: "BEE" }, { time: "01:15 - 02:00", subject: "Lunch", isBreak: true }, { time: "02:00 - 03:00", subject: "EM" }, { time: "03:00 - 04:00", subject: "M-I" } ] },
+            4: { day: "Thursday", schedule: [ { time: "9:00 - 10:00", subject: "FPL" }, { time: "10:00 - 11:00", subject: "M-I" }, { time: "11:00 - 11:15", subject: "Break", isBreak: true }, { time: "11:15 - 01:15", subject: "B1-PCS/B2-FPL/B3-M-I" }, { time: "01:15 - 02:00", subject: "Lunch", isBreak: true }, { time: "02:00 - 4:00", subject:"BEE" } ] },
+            5: { day: "Friday", schedule: [ { time: "9:00 - 10:00", subject: "EM" }, { time: "10:00 - 11:00", subject: "BEE" }, { time: "11:00 - 11:15", subject: "Break", isBreak: true }, { time: "11:15 - 01:15", subject: "B1-PHY/B2-EM/B3-BEE" }, { time: "01:15 - 02:00", subject: "Lunch", isBreak: true }, { time: "02:00 - 4:00", subject:"DTIL" } ] },
+            6: { day: "Saturday", schedule: [ { time: "All Day", subject: "CCC-I" } ] },
+            0: { day: "Sunday", schedule: [ { time: "All Day", subject: "Weekend Holiday!" } ] }
+        },
+        C: {
+            1: { day: "Monday", schedule: [ { time: "9:00 - 10:00", subject: "PHY" }, { time: "10:00 - 11:00", subject: "M-I" }, { time: "11:00 - 11:15", subject: "Break", isBreak: true }, { time: "11:15 - 01:15", subject: "C1-Lib/C2-FPL/C3-PCS" }, { time: "01:15 - 02:00", subject: "Lunch", isBreak: true }, { time: "02:00 - 03:00", subject: "DTIL" }, { time: "03:00 - 04:00", subject: "BEE" } ] },
+            2: { day: "Tuesday", schedule: [ { time: "9:00 - 11:00", subject: "C1-FPL/C2-PCS/C3-Lib" }, { time: "11:00 - 11:15", subject: "Break", isBreak: true }, { time: "11:15 - 12:15", subject: "PHY" }, { time: "12:15 - 01:15", subject: "BEE" }, { time: "01:15 - 02:00", subject: "Lunch", isBreak: true }, { time: "02:15 - 04:00", subject: "C1-BEE/C2-PHY/C3-EM" } ] },
+            3: { day: "Wednesday", schedule: [ { time: "9:00 - 11:00", subject: "C1-PHY/C2-EM/C3-BEE" }, { time: "11:00 - 11:15", subject: "Break", isBreak: true }, { time: "11:15 - 12:15", subject: "EM" }, { time: "12:15 - 01:15", subject: "FPL" }, { time: "01:15 - 02:00", subject: "Lunch", isBreak: true }, { time: "2:00 - 4:00", subject: "C1-PCS/C2-M-I/C3-FPL" } ] },
+            4: { day: "Thursday", schedule: [ { time: "9:00 - 10:00", subject: "M-I" }, { time: "10:00 - 11:00", subject: "BEE" }, { time: "11:00 - 11:15", subject: "Break", isBreak: true }, { time: "11:15 - 01:15", subject: "C1-EM/C2-BEE/C3-PHY" }, { time: "01:15 - 02:00", subject: "Lunch", isBreak: true }, { time: "02:00 - 3:00", subject: "FPL" }, { time: "3:00 - 4:00", subject: "EM" } ] },
+            5: { day: "Friday", schedule: [ { time: "9:00 - 10:00", subject: "PHY" }, { time: "10:00 - 11:00", subject: "EM" }, { time: "11:00 - 11:15", subject: "Break", isBreak: true }, { time: "11:15 - 12:15", subject: "M-I" }, { time: "12:15 - 01:15", subject: "DTIL" }, { time: "01:15 - 02:00", subject: "Lunch", isBreak: true }, { time: "02:00 - 3:00", subject: "TG/EXTRA" } ] },
+            6: { day: "Saturday", schedule: [ { time: "All Day", subject: "CCC-I" } ] },
+            0: { day: "Sunday", schedule: [ { time: "All Day", subject: "Weekend Holiday" } ] }
+        }
+    };
+
+      // Load timetable from localStorage (merge with defaults)
+      function loadTimetable(){
+        try{
+          const raw = localStorage.getItem(LS_KEYS.timetable) || null;
+          if(!raw) return JSON.parse(JSON.stringify(timetableData));
+          const stored = JSON.parse(raw);
+          // merge: shallow merge top-level divisions, then days
+          const merged = JSON.parse(JSON.stringify(timetableData));
+          Object.keys(stored||{}).forEach(div=>{
+            merged[div] = merged[div] || {};
+            Object.keys(stored[div]||{}).forEach(day=>{ merged[div][day] = stored[div][day]; });
+          });
+          return merged;
+        }catch(e){ return JSON.parse(JSON.stringify(timetableData)); }
+      }
+
+      function saveTimetable(timetable){
+        try{ localStorage.setItem(LS_KEYS.timetable, JSON.stringify(timetable)); return true; }catch(e){ return false; }
+      }
+
+      function renderScheduleForDivision(div){
+        const container = document.getElementById('scheduleContainer');
+        const dayIdx = new Date().getDay();
+        const table = loadTimetable();
+        container.innerHTML = '';
+        const divTable = table[div] || {};
+        const dayObj = divTable[dayIdx] || { day: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dayIdx], schedule: [] };
+        document.getElementById('todayScheduleDay').textContent = `${dayObj.day} - Schedule`;
+        if(!dayObj.schedule || dayObj.schedule.length===0){
+          container.innerHTML = `<div style="color:var(--muted)">No schedule defined for ${div} on ${dayObj.day}.</div>`;
+          return;
+        }
+        dayObj.schedule.forEach((p, idx)=>{
+          const el = document.createElement('div');
+          el.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;margin-bottom:8px;background:var(--surface);border:1px solid var(--border)';
+          el.innerHTML = `<div style="font-weight:700;color:var(--text)">${p.subject}</div><div style="color:var(--muted);font-size:13px">${p.time}</div>`;
+          container.appendChild(el);
+        });
+      }
+
+      // Edit modal behaviors
+      function openEditTimetableModal(){
+        const modal = document.getElementById('edit-timetable-modal');
+        modal.style.display = 'flex';
+        const divSel = document.getElementById('edit-division');
+        const daySel = document.getElementById('edit-day');
+        renderEditPeriods();
+      }
+
+      function closeEditTimetableModal(){ document.getElementById('edit-timetable-modal').style.display = 'none'; }
+
+      function renderEditPeriods(){
+        const div = document.getElementById('edit-division').value;
+        const day = String(document.getElementById('edit-day').value);
+        const container = document.getElementById('edit-periods-container');
+        container.innerHTML = '';
+        const table = loadTimetable();
+        table[div] = table[div] || {};
+        const dayObj = table[div][day] || { day: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][Number(day)], schedule: [] };
+        (dayObj.schedule||[]).forEach((p, idx)=>{
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;gap:8px;align-items:center';
+          row.innerHTML = `
+            <input data-idx="${idx}" class="period-time" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text)" value="${p.time||''}" />
+            <input data-idx="${idx}" class="period-subject" style="flex:3;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text)" value="${p.subject||''}" />
+            <button data-idx="${idx}" class="remove-period" style="padding:6px 8px;border-radius:8px;background:var(--accent-3);color:#fff;border:0">Remove</button>
+          `;
+          container.appendChild(row);
+        });
+        // if no periods, show placeholder
+        if((dayObj.schedule||[]).length===0){
+          container.innerHTML = `<div style="color:var(--muted)">No periods defined. Click + Period to add.</div>`;
+        }
+      }
+
+      function addPeriodToEdit(){
+        const div = document.getElementById('edit-division').value;
+        const day = String(document.getElementById('edit-day').value);
+        const table = loadTimetable();
+        table[div] = table[div] || {};
+        const dayObj = table[div][day] || { day: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][Number(day)], schedule: [] };
+        dayObj.schedule = dayObj.schedule || [];
+        dayObj.schedule.push({ time: '00:00 - 00:00', subject: 'New Subject' });
+        table[div][day] = dayObj;
+        saveTimetable(table);
+        renderEditPeriods();
+      }
+
+      function removePeriodFromEdit(idx){
+        const div = document.getElementById('edit-division').value;
+        const day = String(document.getElementById('edit-day').value);
+        const table = loadTimetable();
+        const dayObj = table[div] && table[div][day];
+        if(!dayObj) return;
+        dayObj.schedule.splice(idx,1);
+        table[div][day] = dayObj;
+        saveTimetable(table);
+        renderEditPeriods();
+      }
+
+      function saveEditedTimetable(){
+        const div = document.getElementById('edit-division').value;
+        const day = String(document.getElementById('edit-day').value);
+        const container = document.getElementById('edit-periods-container');
+        const times = Array.from(container.querySelectorAll('.period-time'));
+        const subs = Array.from(container.querySelectorAll('.period-subject'));
+        const table = loadTimetable();
+        table[div] = table[div] || {};
+        const arr = [];
+        for(let i=0;i<times.length;i++){
+          const t = times[i].value.trim();
+          const s = subs[i].value.trim();
+          if(!t && !s) continue;
+          arr.push({ time: t, subject: s });
+        }
+        table[div][day] = { day: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][Number(day)], schedule: arr };
+        saveTimetable(table);
+        // refresh main schedule if division matches
+        const sel = document.getElementById('divisionSelector')?.value;
+        if(sel === div) renderScheduleForDivision(div);
+        updateDashboardMetrics();
+        closeEditTimetableModal();
+      }
+
+
+        // Subjects used across attendance features
+        const QR_SUBJECTS = ['FPL','BEE','EM','Math','Physics'];
+
+      let currentAttendance = {};
+      let currentClass = '';
+      let currentQRCode = '';
+      let scanner = null;
+      let attendanceRecords = []; // Store attendance records (in-memory)
+      const LS_KEYS = {
+        attendance: 'dpce_attendance_records',
+        timetable: 'dpce_timetable_v1'
+      };
+      // IndexedDB helpers for storing reports (handles large files)
+      function openReportsDB(){
+        return new Promise((resolve,reject)=>{
+          if(!window.indexedDB) return reject(new Error('IndexedDB not supported'));
+          const req = indexedDB.open('dpce_reports_db', 1);
+          req.onupgradeneeded = function(e){
+            const db = e.target.result;
+            if(!db.objectStoreNames.contains('reports')){
+              db.createObjectStore('reports', { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = function(e){ resolve(e.target.result); };
+          req.onerror = function(e){ reject(e.target.error || new Error('Failed to open DB')); };
+        });
+      }
+
+      function saveReportToDB(file){
+        return new Promise((resolve,reject)=>{
+          openReportsDB().then(db=>{
+            const tx = db.transaction('reports','readwrite');
+            const store = tx.objectStore('reports');
+            const id = 'rpt-' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+            const rec = { id, name: file.name, date: new Date().toISOString(), blob: file };
+            const r = store.add(rec);
+            r.onsuccess = ()=> { resolve(rec); };
+            r.onerror = (e)=> { reject(e.target.error || new Error('Add failed')); };
+          }).catch(err=> reject(err));
+        });
+      }
+
+      function getAllReportsFromDB(){
+        return new Promise((resolve,reject)=>{
+          openReportsDB().then(db=>{
+            const tx = db.transaction('reports','readonly');
+            const store = tx.objectStore('reports');
+            const req = store.getAll();
+            req.onsuccess = ()=> resolve(req.result || []);
+            req.onerror = (e)=> reject(e.target.error || new Error('Failed to read reports'));
+          }).catch(err=> reject(err));
+        });
+      }
+
+      function deleteReportFromDB(id){
+        return new Promise((resolve,reject)=>{
+          openReportsDB().then(db=>{
+            const tx = db.transaction('reports','readwrite');
+            const store = tx.objectStore('reports');
+            const req = store.delete(id);
+            req.onsuccess = ()=> resolve();
+            req.onerror = (e)=> reject(e.target.error || new Error('Delete failed'));
+          }).catch(err=> reject(err));
+        });
+      }
+      const defaultTimetable = {
+        A: { }, B: { }, C: { }
+      };
+      // Notes state
+      let notes = [];
+      let activeNoteId = null;
+
+      // Real-time clock
+      function updateClock() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('en-US', { 
+          hour12: false, 
+          hour: '2-digit', 
+          minute: '2-digit', 
+          second: '2-digit' 
+        });
+        const dateString = now.toLocaleDateString('en-US', { 
+          weekday: 'long', 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        });
+        
+        const timeDisplay = document.getElementById('time-display');
+        const dateDisplay = document.getElementById('date-display');
+        
+        if (timeDisplay) timeDisplay.textContent = timeString;
+        if (dateDisplay) dateDisplay.textContent = dateString;
+      }
+
+      // Notification system
+      function showNotification(message, type = 'info', duration = 5000) {
+        const container = document.getElementById('notification-container');
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="font-size: 20px;">
+              ${type === 'success' ? '✅' : type === 'warning' ? '⚠️' : 'ℹ️'}
+            </div>
+            <div>
+              <div style="font-weight: 600; color: var(--text); margin-bottom: 4px;">
+                ${type === 'success' ? 'Success!' : type === 'warning' ? 'Warning!' : 'Info'}
+              </div>
+              <div style="color: var(--muted); font-size: 14px;">${message}</div>
+            </div>
+          </div>
+        `;
+        
+        container.appendChild(notification);
+        
+        setTimeout(() => notification.classList.add('show'), 100);
+        
+        setTimeout(() => {
+          notification.classList.remove('show');
+          setTimeout(() => container.removeChild(notification), 300);
+        }, duration);
+      }
+
+      // Dashboard metrics: compute students, attendance %, pending grades
+      function getAllStudentsFromStorage(){
+        const students = [];
+        try{
+          for(const k of Object.keys(localStorage)){
+            if(k.startsWith('classes::')){
+              const sec = k.split('::')[1] || '';
+              const arr = JSON.parse(localStorage.getItem(k) || '[]');
+              if(Array.isArray(arr)){
+                arr.forEach(s=>{ try{ s._section = sec; students.push(s);}catch(e){} });
+              }
+            }
+          }
+        }catch(e){}
+        // fallback to small in-memory classData if none in storage
+        if(students.length === 0){
+          Object.keys(classData).forEach(cid=>{
+            classData[cid].students.forEach(s=>{
+              const copy = Object.assign({}, s);
+              copy._section = (s.roll||'').charAt(0) || '';
+              students.push(copy);
+            });
+          });
+        }
+        return students;
+      }
+
+      function computeAttendancePercentage(){
+        try{
+          const recs = JSON.parse(localStorage.getItem(LS_KEYS.attendance) || '[]');
+          if(!Array.isArray(recs) || recs.length === 0) return 0;
+          let total = 0, present = 0;
+          recs.forEach(r=>{
+            if(Array.isArray(r.students)){
+              r.students.forEach(s=>{ if(s && s.status){ total++; if(String(s.status).toLowerCase()==='present') present++; } });
+            } else if(r.status){ total++; if(String(r.status).toLowerCase()==='present') present++; }
+          });
+          return total ? Math.round((present/total)*1000)/10 : 0;
+        }catch(e){ return 0; }
+      }
+
+      function computePendingGradesCount(allStudents){
+        let pending = 0;
+        try{
+          allStudents.forEach(s=>{
+            const sec = s._section || '';
+            const roll = s.roll || s.Roll || '';
+            if(!roll) { pending++; return; }
+            const key = `grades::${sec}::${roll}`;
+            const g = JSON.parse(localStorage.getItem(key) || 'null');
+            if(!g) { pending++; return; }
+            const required = ['ccc1','internal','viva','end'];
+            const hasAll = required.every(f => g[f] !== undefined && g[f] !== null && g[f] !== '');
+            if(!hasAll) pending++;
+          });
+        }catch(e){ /* ignore */ }
+        return pending;
+      }
+
+      function updateDashboardMetrics(){
+        const students = getAllStudentsFromStorage();
+        const total = students.length;
+        const attendancePct = computeAttendancePercentage();
+        const pending = computePendingGradesCount(students);
+
+        const totalEl = document.getElementById('total-students');
+        const attendanceEl = document.getElementById('attendance-rate');
+        const pendingEl = document.getElementById('pending-grades');
+        const totalProg = document.getElementById('total-students-prog');
+        const attProg = document.getElementById('attendance-rate-prog');
+        const pendProg = document.getElementById('pending-grades-prog');
+
+        if(totalEl) totalEl.textContent = `${total} Students`;
+        if(attendanceEl) attendanceEl.textContent = `${attendancePct}%`;
+        if(pendingEl) pendingEl.textContent = `${pending} Papers`;
+
+        if(totalProg) totalProg.style.width = `${Math.min(100, Math.round((total/200)*100))}%`;
+        if(attProg) attProg.style.width = `${Math.min(100, Math.round(attendancePct))}%`;
+        if(pendProg) pendProg.style.width = `${Math.min(100, Math.round((pending/Math.max(1,total))*100))}%`;
+      }
+
+
+      // Generate QR Code
+      function generateQRCode(classId) {
+        currentQRCode = `ATT_${classId}_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
+        
+        const qrGenerator = document.getElementById('qr-generator');
+        
+        // Clear the container first
+        qrGenerator.innerHTML = '';
+        
+        // Create QR code canvas
+        const canvas = document.createElement('canvas');
+        canvas.id = 'qr-canvas';
+        canvas.style.cssText = 'width: 200px; height: 200px; margin: 0 auto; border-radius: 12px;';
+        
+        // Generate QR code using the QRCode library
+        QRCode.toCanvas(canvas, currentQRCode, {
+          width: 200,
+          height: 200,
+          color: {
+            dark: '#000000',
+            light: '#FFFFFF'
+          },
+          margin: 2,
+          errorCorrectionLevel: 'M'
+        }, function (error) {
+          if (error) {
+            console.error('QR Code generation error:', error);
+            qrGenerator.innerHTML = `
+              <div style="width: 200px; height: 200px; margin: 0 auto; background: var(--surface); border: 2px solid var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 16px;">
+                <div style="font-size: 32px; margin-bottom: 8px;">❌</div>
+                <div style="font-size: 10px; color: var(--muted); text-align: center;">QR Generation Failed</div>
+                <div style="font-size: 8px; color: var(--muted); margin-top: 4px;">${currentQRCode}</div>
+              </div>
+            `;
+          } else {
+            console.log('QR Code generated successfully!');
+            qrGenerator.innerHTML = '';
+            qrGenerator.appendChild(canvas);
+            
+            // Add text below QR code
+            const textDiv = document.createElement('div');
+            textDiv.style.cssText = 'margin-top: 8px; text-align: center;';
+            textDiv.innerHTML = `
+              <div style="font-size: 10px; color: var(--muted); word-break: break-all; margin-bottom: 4px;">${currentQRCode}</div>
+              <div style="font-size: 8px; color: var(--accent-2);">Scan to mark attendance</div>
+            `;
+            qrGenerator.appendChild(textDiv);
+          }
+        });
+        
+        return currentQRCode;
+      }
+
+      // Load student list for selected class
+      function loadStudentList(classId) {
+        const classInfo = classData[classId];
+        if (!classInfo) return;
+
+        const studentListContainer = document.getElementById('student-list-container');
+        const studentList = document.getElementById('student-list');
+        
+        studentListContainer.style.display = 'block';
+        studentList.innerHTML = '';
+
+        // Initialize attendance for all students
+        currentAttendance = {};
+        classInfo.students.forEach(student => {
+          currentAttendance[student.id] = 'absent'; // Default to absent
+        });
+
+        classInfo.students.forEach(student => {
+          const studentDiv = document.createElement('div');
+          studentDiv.className = 'student';
+          studentDiv.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid var(--border); transition: all 0.2s ease;';
+          
+          studentDiv.innerHTML = `
+            <div style="flex: 1;">
+              <div style="font-weight: 600; color: var(--text);">${student.name}</div>
+              <div style="font-size: 12px; color: var(--muted);">Roll: ${student.roll} | ${student.email}</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="attendance-btn present" data-student-id="${student.id}" style="padding: 6px 12px; background: var(--accent-1); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;">Present</button>
+              <button class="attendance-btn absent" data-student-id="${student.id}" style="padding: 6px 12px; background: var(--accent-3); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;">Absent</button>
+            </div>
+          `;
+          
+          studentList.appendChild(studentDiv);
+        });
+
+        updateAttendanceSummary();
+      }
+
+      // Load student list from My Classes stored in localStorage under `classes::<SECTION>`
+      function loadStudentListFromSection(section){
+        try{
+          const raw = localStorage.getItem(`classes::${section}`);
+          let students = null;
+          if(raw){
+            try{ students = JSON.parse(raw); }catch(e){ students = null; }
+          }
+          // fallback: try to find a matching class in the dashboard `classData` (ends with -a/-b/-c)
+          if(!students){
+            const candidateKey = Object.keys(classData).find(k => k.endsWith('-' + section.toLowerCase()));
+            if(candidateKey){ students = classData[candidateKey].students.map(s=>({ name: s.name, roll: s.roll, gmail: s.email, phone: s.phone })); }
+          }
+          // Ensure minimum roster size (pad to 65) and persist to classes::<SECTION>
+          if(!students){
+            students = generateSampleStudents(section, 65);
+            try{ localStorage.setItem(`classes::${section}`, JSON.stringify(students)); }catch(e){}
+          } else if(students.length < 65){
+            const need = 65 - students.length;
+            const extra = generateSampleStudents(section, need);
+            // ensure unique rolls/ids by incrementing from existing count
+            const baseCount = students.length;
+            extra.forEach((eObj, i)=>{
+              const idx = baseCount + i + 1;
+              eObj.id = `${section}-${String(idx).padStart(3,'0')}`;
+              eObj.roll = `${section}-${String(idx).padStart(3,'0')}`;
+            });
+            students = students.concat(extra);
+            try{ localStorage.setItem(`classes::${section}`, JSON.stringify(students)); }catch(e){}
+          }
+          const studentListContainer = document.getElementById('student-list-container');
+          const studentList = document.getElementById('student-list');
+          studentListContainer.style.display = 'block';
+          studentList.innerHTML = '';
+          // initialize attendance mapping for this list
+          currentAttendance = {};
+          students.forEach((student, idx) => {
+            // ensure there's an id
+            const sid = student.id || (`${section}-${String(idx+1).padStart(3,'0')}`);
+            currentAttendance[sid] = 'absent';
+            const studentDiv = document.createElement('div');
+            studentDiv.className = 'student';
+            studentDiv.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid var(--border); transition: all 0.2s ease;';
+            studentDiv.innerHTML = `
+              <div style="flex: 1;">
+                <div style="font-weight: 600; color: var(--text);">${student.name}</div>
+                <div style="font-size: 12px; color: var(--muted);">Roll: ${student.roll} | ${student.gmail || ''}</div>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button class="attendance-btn present" data-student-id="${sid}" data-student-roll="${student.roll}" style="padding: 6px 12px; background: var(--accent-1); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;">Present</button>
+                <button class="attendance-btn absent" data-student-id="${sid}" data-student-roll="${student.roll}" style="padding: 6px 12px; background: var(--accent-3); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;">Absent</button>
+              </div>
+            `;
+            studentList.appendChild(studentDiv);
+          });
+          updateAttendanceSummary();
+        }catch(e){ console.warn('loadStudentListFromSection', e); }
+      }
+
+      // Update attendance summary
+      function updateAttendanceSummary() {
+        const presentCount = Object.values(currentAttendance).filter(status => status === 'present').length;
+        const absentCount = Object.values(currentAttendance).filter(status => status === 'absent').length;
+        const totalCount = Object.keys(currentAttendance).length;
+
+        document.getElementById('present-count').textContent = presentCount;
+        document.getElementById('absent-count').textContent = absentCount;
+        document.getElementById('total-count').textContent = totalCount;
+      }
+
+      // Handle attendance button clicks
+      function handleAttendanceClick(studentId, status, studentRoll) {
+        currentAttendance[studentId] = status;
+        
+        // Update button styles
+        const buttons = document.querySelectorAll(`[data-student-id="${studentId}"]`);
+        buttons.forEach(btn => {
+          if (btn.textContent.toLowerCase() === status) {
+            btn.style.opacity = '1';
+            btn.style.transform = 'scale(1.05)';
+          } else {
+            btn.style.opacity = '0.6';
+            btn.style.transform = 'scale(1)';
+          }
+        });
+
+        updateAttendanceSummary();
+        // persist right away so it is visible on classes' More info
+        // prefer roll passed from button dataset; else try to find student in currentClass mapping
+        if(studentRoll){ updateAttendanceStorageForStudent(currentClass, studentRoll, status); }
+        else {
+          const classInfo = classData[currentClass] || {};
+          const student = (classInfo.students||[]).find(s => s.id === studentId);
+          if(student){ updateAttendanceStorageForStudent(currentClass, student.roll, status); }
+        }
+      }
+
+      // persist a single student's attendance into the per-section/date/subject key used by classes page
+      function normalizeRollVariants(roll){
+        const out = [roll];
+        // if roll like A001 or A-001, produce both forms
+        const m = String(roll).match(/^([A-Za-z])(\-?)(\d{3})$/);
+        if(m){
+          const dashed = `${m[1].toUpperCase()}-${m[3]}`;
+          const nodash = `${m[1].toUpperCase()}${m[3]}`;
+          out.length = 0; out.push(nodash, dashed);
+        }
+        return Array.from(new Set(out));
+      }
+
+      function mapClassIdToSection(classId){
+        if(!classId) return '';
+        const parts = String(classId).split('-');
+        const last = parts[parts.length-1];
+        if(last.length===1) return last.toUpperCase();
+        const m = String(classId).match(/([A-Za-z])$/);
+        return m? m[1].toUpperCase() : '';
+      }
+
+      function updateAttendanceStorageForStudent(classId, studentRoll, status){
+        try{
+          const section = mapClassIdToSection(classId) || mapClassIdToSection(studentRoll) || '';
+          if(!section) return;
+          const subject = (document.getElementById('qr-subject')?.value) || QR_SUBJECTS[0];
+          const dateISO = (document.getElementById('qr-date')?.value) || new Date().toISOString().slice(0,10);
+          const key = `attendance::${section}::${dateISO}::${subject}`;
+          const raw = localStorage.getItem(key) || '{}';
+          const payload = raw ? JSON.parse(raw) : {};
+          const variants = normalizeRollVariants(studentRoll);
+          if(status === 'present'){
+            variants.forEach(r => payload[r] = true);
+          } else {
+            variants.forEach(r => { if(payload.hasOwnProperty(r)) delete payload[r]; });
+          }
+          localStorage.setItem(key, JSON.stringify(payload));
+        }catch(e){ console.warn('persist attendance', e); }
+      }
+
+      // Save attendance
+      function saveAttendance() {
+        const classInfo = classData[currentClass];
+        if (!classInfo) return;
+
+        const attendanceRecord = {
+          classId: currentClass,
+          className: classInfo.name,
+          date: new Date().toISOString(),
+          qrCode: currentQRCode,
+          students: classInfo.students.map(student => ({
+            ...student,
+            status: currentAttendance[student.id] || 'absent'
+          }))
+        };
+
+        // Store in local records and persist to localStorage
+        attendanceRecords.push(attendanceRecord);
+        try {
+          const prev = JSON.parse(localStorage.getItem(LS_KEYS.attendance) || '[]');
+          prev.push(attendanceRecord);
+          localStorage.setItem(LS_KEYS.attendance, JSON.stringify(prev));
+        } catch(e) {}
+        
+        // Refresh recent attendance UI
+        renderRecentAttendance();
+        
+        showNotification(`Attendance saved for ${classInfo.name}! ${Object.values(currentAttendance).filter(s => s === 'present').length} students marked present.`, 'success', 6000);
+        // Also persist per-section/date/subject payload so classes' More info can compute percentages
+        try{
+          const subject = (document.getElementById('qr-subject')?.value) || QR_SUBJECTS[0];
+          const dateISO = (document.getElementById('qr-date')?.value) || new Date().toISOString().slice(0,10);
+          const section = mapClassIdToSection(currentClass) || '';
+          if(section){
+            const key = `attendance::${section}::${dateISO}::${subject}`;
+            const payload = {};
+            classInfo.students.forEach(s => { if(currentAttendance[s.id] === 'present') { const variants = normalizeRollVariants(s.roll); variants.forEach(r=>payload[r]=true); } });
+            localStorage.setItem(key, JSON.stringify(payload));
+          }
+        }catch(e){ console.warn('persist per-subject on save', e); }
+      }
+
+      // Process scanned QR code
+      function processQRCode(scannedCode) {
+        console.log('Processing scanned QR code:', scannedCode);
+        
+        // Check if this is a valid attendance QR code
+        if (scannedCode.startsWith('ATT_')) {
+          const parts = scannedCode.split('_');
+          const classId = parts[1];
+          const timestamp = parts[2];
+          
+          // Find the class and update attendance
+          if (classData[classId]) {
+            const classInfo = classData[classId];
+            const currentTime = new Date();
+            const qrTime = new Date(parseInt(timestamp));
+            const timeDiff = Math.abs(currentTime - qrTime);
+            
+            // Check if QR code is not too old (within 30 minutes)
+            if (timeDiff < 30 * 60 * 1000) {
+              showNotification(`QR Code scanned for ${classInfo.name}! Attendance will be marked automatically.`, 'success', 5000);
+              
+              // Auto-mark attendance for the class (in a real app, this would identify the specific student)
+              if (currentClass === classId) {
+                // If teacher is currently managing this class, show success
+                showNotification('Student scanned QR code successfully!', 'success', 3000);
+              }
+              
+              return true;
+            } else {
+              showNotification('QR Code has expired! Please ask teacher for a new one.', 'warning', 5000);
+              return false;
+            }
+          } else {
+            showNotification('Invalid QR Code! Please scan a valid attendance code.', 'warning', 5000);
+            return false;
+          }
+        } else {
+          showNotification('Invalid QR Code format! Please scan an attendance code.', 'warning', 5000);
+          return false;
+        }
+      }
+
+      // Reset attendance
+      function resetAttendance() {
+        Object.keys(currentAttendance).forEach(studentId => {
+          currentAttendance[studentId] = 'absent';
+        });
+
+        // Reset button styles
+        document.querySelectorAll('.attendance-btn').forEach(btn => {
+          btn.style.opacity = '0.6';
+          btn.style.transform = 'scale(1)';
+        });
+
+        updateAttendanceSummary();
+        showNotification('Attendance reset for all students', 'info');
+        // Also remove per-section/date/subject record for the current selection so totals reflect reset
+        try{
+          const subject = (document.getElementById('qr-subject')?.value) || QR_SUBJECTS[0];
+          const dateISO = (document.getElementById('qr-date')?.value) || new Date().toISOString().slice(0,10);
+          const modalSection = document.getElementById('modal-section-selector')?.value;
+          const section = modalSection || mapClassIdToSection(currentClass) || '';
+          if(section){
+            const key = `attendance::${section}::${dateISO}::${subject}`;
+            localStorage.removeItem(key);
+          }
+        }catch(e){}
+      }
+
+      // Initialize clock
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Load attendance from LS
+      function loadAttendance() {
+        try {
+          attendanceRecords = JSON.parse(localStorage.getItem(LS_KEYS.attendance) || '[]');
+        } catch(e) { attendanceRecords = []; }
+      }
+
+      function renderRecentAttendance() {
+        const container = document.querySelector('.student-list .students');
+        if (!container) return;
+        container.innerHTML = '';
+        // take last 5 present/absent entries flattened
+        const last = attendanceRecords.slice(-3).reverse();
+        const rows = [];
+        last.forEach(rec => {
+          rec.students.slice(0,5).forEach(st => rows.push({ name: st.name, status: st.status }));
+        });
+        rows.slice(0,5).forEach(r => {
+          const el = document.createElement('div');
+          el.className = 'student';
+          el.innerHTML = `
+            <div class="name">${r.name}</div>
+            <div class="status">${r.status.charAt(0).toUpperCase()+r.status.slice(1)}</div>
+          `;
+          container.appendChild(el);
+        });
+      }
+
+      // Theme toggle
+      const themeBtn = document.getElementById('themeToggle');
+      themeBtn?.addEventListener('click', () => {
+        document.body.classList.toggle('light-theme');
+        try {
+          const isLight = document.body.classList.contains('light-theme');
+          localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        } catch(e) {}
+      });
+
+      // Apply saved theme
+      function applySavedTheme() {
+        try {
+          const saved = localStorage.getItem('theme');
+          const shouldBeLight = saved === 'light';
+          document.body.classList.toggle('light-theme', shouldBeLight);
+        } catch(e) {}
+      }
+      applySavedTheme();
+      loadAttendance();
+      renderRecentAttendance();
+
+      // Update dashboard metrics once on load
+      try{ updateDashboardMetrics(); }catch(e){ console.warn('updateDashboardMetrics', e); }
+
+      // Set year
+      document.getElementById('year').innerText = new Date().getFullYear();
+
+      // Profile dropdown
+      const avatarBtn = document.getElementById('avatarBtn');
+      const profileMenu = document.getElementById('profileMenu');
+      avatarBtn?.addEventListener('click', (e) => {
+        profileMenu.style.display = profileMenu.style.display === 'block' ? 'none' : 'block';
+      });
+      window.addEventListener('click', (e) => {
+        if (!avatarBtn.contains(e.target) && !profileMenu.contains(e.target)) {
+          profileMenu.style.display = 'none';
+        }
+      });
+
+      // Logout
+      document.getElementById('logoutBtn')?.addEventListener('click', () => {
+        window.location.href = 'login.html';
+      });
+
+      // Navigation: rely on anchor links for navigation. Compute active section from folder path.
+      function getSectionFromPath(){
+        const p = decodeURIComponent(location.pathname).toLowerCase();
+        if(p.includes('/teacher dashboard/')) return 'dashboard';
+        if(p.includes('/teacher attendance/')) return 'attendance';
+        if(p.includes('/teacher classes/')) return 'classes';
+        // students section removed
+        if(p.includes('/teacher grades/')) return 'grades';
+        if(p.includes('/teacher reports/')) return 'reports';
+        if(p.includes('/teacher setting/')) return 'settings';
+        const filename = p.split('/').pop();
+        const filenameMap = {'attendance.html':'attendance','classes.html':'classes','students.html':'students','grades.html':'grades','reports.html':'reports','settings.html':'settings','index.html':'dashboard'};
+        return filenameMap[filename] || 'dashboard';
+      }
+      const sec = getSectionFromPath();
+      document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+      const active = document.querySelector(`.nav-item[data-section="${sec}"]`);
+      if(active){ active.classList.add('active'); active.setAttribute('aria-current','page'); }
+
+      // Quick action buttons
+      document.getElementById('mark-attendance-btn')?.addEventListener('click', () => {
+        // Open the QR / Manual Attendance modal and pre-select a sensible class based on Division
+        const div = (document.getElementById('divisionSelector')?.value || 'A');
+        const modal = document.getElementById('qr-generator-modal');
+        // populate classSelector if empty
+        const classSel = document.getElementById('class-selector');
+        if(classSel && classSel.options.length <= 1){
+          classSel.innerHTML = '<option value="">Choose a class...</option>' + Object.keys(classData).map(id=>`<option value="${id}">${classData[id].name}</option>`).join('');
+        }
+        // try to pick a class that ends with -<divLower>
+        const divLower = div.toLowerCase();
+        let chosen = Object.keys(classData).find(k => k.endsWith('-' + divLower));
+        if(!chosen) chosen = Object.keys(classData)[0];
+        if(classSel && chosen) { classSel.value = chosen; classSel.dispatchEvent(new Event('change')); }
+        // preselect modal section based on main division selector
+        const modalSectionSel = document.getElementById('modal-section-selector');
+        if(modalSectionSel && div) { modalSectionSel.value = div; modalSectionSel.dispatchEvent(new Event('change')); }
+        // set subject/date defaults
+        const subEl = document.getElementById('qr-subject');
+        const dateEl = document.getElementById('qr-date');
+        if(subEl){ subEl.innerHTML = QR_SUBJECTS.map(s=>`<option value="${s}">${s}</option>`).join(''); subEl.value = QR_SUBJECTS[0]; }
+        if(dateEl){ const today = new Date().toISOString().slice(0,10); dateEl.value = today; }
+        modal.style.display = 'flex';
+      });
+
+      document.getElementById('add-grade-btn')?.addEventListener('click', () => {
+        const modal = document.getElementById('grade-entry-modal');
+        if(modal) modal.style.display = 'flex';
+      });
+
+      // Close grade modal
+      document.getElementById('close-grade-modal')?.addEventListener('click', () => {
+        document.getElementById('grade-entry-modal').style.display = 'none';
+      });
+
+      // Grade modal backdrop click to close
+      document.getElementById('grade-entry-modal')?.addEventListener('click', (e) => {
+        if(e.target.id === 'grade-entry-modal') {
+          document.getElementById('grade-entry-modal').style.display = 'none';
+        }
+      });
+
+      // Calculate total grade
+      const gradeInputs = ['grade-ccc1', 'grade-internal', 'grade-viva', 'grade-end'];
+      gradeInputs.forEach(id => {
+        document.getElementById(id)?.addEventListener('input', () => {
+          const ccc1 = parseInt(document.getElementById('grade-ccc1').value) || 0;
+          const internal = parseInt(document.getElementById('grade-internal').value) || 0;
+          const viva = parseInt(document.getElementById('grade-viva').value) || 0;
+          const end = parseInt(document.getElementById('grade-end').value) || 0;
+          const total = ccc1 + internal + viva + end;
+          document.getElementById('grade-total').textContent = `${total}/100`;
+        });
+      });
+
+      // Clear grade form
+      document.getElementById('clear-grade-btn')?.addEventListener('click', () => {
+        document.getElementById('grade-roll').value = '';
+        document.getElementById('grade-student-name').value = '';
+        gradeInputs.forEach(id => { document.getElementById(id).value = ''; });
+        document.getElementById('grade-total').textContent = '0/100';
+      });
+
+      // Save grade
+      document.getElementById('save-grade-btn')?.addEventListener('click', () => {
+        const roll = document.getElementById('grade-roll').value.trim();
+        const div = document.getElementById('grade-division').value;
+        const ccc1 = parseInt(document.getElementById('grade-ccc1').value) || 0;
+        const internal = parseInt(document.getElementById('grade-internal').value) || 0;
+        const viva = parseInt(document.getElementById('grade-viva').value) || 0;
+        const end = parseInt(document.getElementById('grade-end').value) || 0;
+        
+        if(!roll) { showNotification('Please enter roll number', 'warning'); return; }
+        
+        const gradeData = { ccc1, internal, viva, end, timestamp: new Date().toISOString() };
+        localStorage.setItem(`grades::${div}::${roll}`, JSON.stringify(gradeData));
+        showNotification(`Grade saved for Roll ${roll}`, 'success');
+        document.getElementById('clear-grade-btn').click();
+      });
+
+      // Open Send Notes modal (upload PDF to reports)
+      document.getElementById('send-notice-btn')?.addEventListener('click', () => {
+        const modal = document.getElementById('send-notes-modal');
+        if(modal) modal.style.display = 'flex';
+      });
+
+      document.getElementById('view-reports-btn')?.addEventListener('click', () => {
+        showNotification('Reports feature will be available soon!', 'info');
+      });
+
+      // ---- BULK ATTENDANCE ----
+      const bulkModal = document.getElementById('bulk-attendance-modal');
+      const bulkOpenBtn = document.getElementById('bulk-attendance-btn');
+      const bulkCloseBtn = document.getElementById('bulk-close-btn');
+      const bulkClassSel = document.getElementById('bulk-class');
+      const bulkStudentSel = document.getElementById('bulk-student');
+      const bulkStatusSel = document.getElementById('bulk-status');
+      const bulkCal = document.getElementById('bulk-calendar');
+      const bulkMonthLabel = document.getElementById('bulk-month-label');
+      const bulkPrev = document.getElementById('bulk-prev');
+      const bulkNext = document.getElementById('bulk-next');
+      const bulkClear = document.getElementById('bulk-clear');
+      const bulkSave = document.getElementById('bulk-save');
+      let bulkYear = new Date().getFullYear();
+      let bulkMonth = new Date().getMonth(); // 0-11
+      let bulkSelected = new Set(); // store epoch days yyyy-mm-dd
+
+      function ymd(date){ return date.toISOString().slice(0,10); }
+      function renderBulkMonth(){
+        bulkCal.innerHTML = '';
+        const first = new Date(bulkYear, bulkMonth, 1);
+        const startDay = first.getDay();
+        const daysInMonth = new Date(bulkYear, bulkMonth+1, 0).getDate();
+        bulkMonthLabel.textContent = first.toLocaleDateString(undefined, { month:'long', year:'numeric' });
+        // headings
+        const weekdays = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        weekdays.forEach(w => {
+          const h = document.createElement('div');
+          h.className = 'muted';
+          h.style.textAlign = 'center';
+          h.style.fontSize = '12px';
+          h.textContent = w;
+          bulkCal.appendChild(h);
+        });
+        // blanks
+        for (let i=0;i<startDay;i++){
+          const b = document.createElement('div');
+          bulkCal.appendChild(b);
+        }
+        // days
+        for (let d=1; d<=daysInMonth; d++){
+          const date = new Date(bulkYear, bulkMonth, d);
+          const key = ymd(date);
+          const cell = document.createElement('button');
+          cell.textContent = String(d);
+          cell.style.cssText = 'padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer;';
+          if (bulkSelected.has(key)) {
+            cell.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+            cell.style.color = '#fff';
+          }
+          cell.addEventListener('click', () => {
+            if (bulkSelected.has(key)) bulkSelected.delete(key); else bulkSelected.add(key);
+            renderBulkMonth();
+          });
+          bulkCal.appendChild(cell);
+        }
+      }
+      function openBulk(){
+        // populate classes + sections
+        const sectionOpts = ['A','B','C','D','E'].map(s=>`<option value="section-${s}">Section ${s}</option>`).join('');
+        bulkClassSel.innerHTML = '<option value="">Select class...</option>' + sectionOpts + Object.keys(classData).map(id=>`<option value="${id}">${classData[id].name}</option>`).join('');
+        // populate subjects
+        const bulkSub = document.getElementById('bulk-subject');
+        if(bulkSub) bulkSub.innerHTML = QR_SUBJECTS.map(s=>`<option value="${s}">${s}</option>`).join('');
+        bulkStudentSel.innerHTML = '<option value="">Select student...</option>';
+        bulkSelected.clear();
+        bulkYear = new Date().getFullYear();
+        bulkMonth = new Date().getMonth();
+        renderBulkMonth();
+        bulkModal.style.display = 'flex';
+      }
+      bulkOpenBtn?.addEventListener('click', openBulk);
+      bulkCloseBtn?.addEventListener('click', ()=> bulkModal.style.display='none');
+      bulkPrev?.addEventListener('click', ()=>{ if (--bulkMonth < 0){ bulkMonth=11; bulkYear--; } renderBulkMonth(); });
+      bulkNext?.addEventListener('click', ()=>{ if (++bulkMonth > 11){ bulkMonth=0; bulkYear++; } renderBulkMonth(); });
+      bulkClear?.addEventListener('click', ()=>{ bulkSelected.clear(); renderBulkMonth(); });
+      bulkClassSel?.addEventListener('change', (e)=>{
+        const id = e.target.value;
+        bulkStudentSel.innerHTML = '<option value="">Select student...</option>';
+        if (!id) return;
+        if(id.startsWith('section-')){
+          const section = id.split('-')[1];
+          // load from classes::<SECTION>
+          let students = [];
+          try{ students = JSON.parse(localStorage.getItem(`classes::${section}`) || '[]'); }catch(e){ students = []; }
+          if(!students || students.length===0){
+            // fallback to classData
+            const candidateKey = Object.keys(classData).find(k=>k.endsWith('-' + section.toLowerCase()));
+            if(candidateKey) students = classData[candidateKey].students.map(s=>({ id: s.id, name: s.name, roll: s.roll }));
+          }
+          // pad if necessary
+          if(students.length < 65){
+            const need = 65 - students.length;
+            const extra = generateSampleStudents(section, need);
+            const base = students.length;
+            extra.forEach((eObj,i)=>{ const idx = base + i + 1; eObj.id = `${section}-${String(idx).padStart(3,'0')}`; eObj.roll = `${section}-${String(idx).padStart(3,'0')}`; students.push(eObj); });
+            try{ localStorage.setItem(`classes::${section}`, JSON.stringify(students)); }catch(e){}
+          }
+          // add 'All students' option
+          bulkStudentSel.innerHTML = '<option value="ALL">All students</option>' + students.map(s=>`<option value="${s.roll}">${s.name} (${s.roll})</option>`).join('');
+          return;
+        }
+        if (id && classData[id]){
+          bulkStudentSel.innerHTML += classData[id].students.map(s=>`<option value="${s.id}">${s.name} (${s.roll})</option>`).join('');
+        }
+      });
+      bulkSave?.addEventListener('click', ()=>{
+        const classId = bulkClassSel.value;
+        const studentVal = bulkStudentSel.value || '';
+        const status = bulkStatusSel.value || 'present';
+        const subject = (document.getElementById('bulk-subject')?.value) || QR_SUBJECTS[0];
+        if (!classId || !studentVal || bulkSelected.size === 0) { showNotification('Select class/section, student (or All) and at least one date', 'warning'); return; }
+
+        // prepare store for dpce_attendance_records
+        let store = [];
+        try { store = JSON.parse(localStorage.getItem(LS_KEYS.attendance) || '[]'); } catch(e) { store = []; }
+
+        // helper to persist per-section date/subject payload
+        function persistSectionAttendance(section, presentRolls, dateISO){
+          try{
+            const key = `attendance::${section}::${dateISO}::${subject}`;
+            const raw = localStorage.getItem(key) || '{}';
+            const payload = raw ? JSON.parse(raw) : {};
+            // set present rolls
+            presentRolls.forEach(r => {
+              const variants = normalizeRollVariants(r);
+              variants.forEach(v => payload[v] = true);
+            });
+            localStorage.setItem(key, JSON.stringify(payload));
+          }catch(e){ console.warn('persistSectionAttendance', e); }
+        }
+
+        // If a section was selected (value like section-A)
+        if(classId.startsWith('section-')){
+          const section = classId.split('-')[1];
+          // load students for section
+          let students = [];
+          try{ students = JSON.parse(localStorage.getItem(`classes::${section}`) || '[]'); }catch(e){ students = []; }
+          if(!students || students.length===0){
+            const candidateKey = Object.keys(classData).find(k=>k.endsWith('-' + section.toLowerCase()));
+            if(candidateKey) students = classData[candidateKey].students.map(s=>({ id: s.id, name: s.name, roll: s.roll }));
+          }
+          // pad if needed
+          if(students.length < 65){ const need = 65 - students.length; const extra = generateSampleStudents(section, need); const base = students.length; extra.forEach((eObj,i)=>{ const idx = base + i + 1; eObj.id = `${section}-${String(idx).padStart(3,'0')}`; eObj.roll = `${section}-${String(idx).padStart(3,'0')}`; students.push(eObj); }); try{ localStorage.setItem(`classes::${section}`, JSON.stringify(students)); }catch(e){} }
+
+          // determine which rolls to mark present
+          let presentRolls = [];
+          if(studentVal === 'ALL'){
+            presentRolls = students.map(s=>s.roll || s.id);
+          } else {
+            presentRolls = [studentVal];
+          }
+
+          // create a dpce_attendance_records entry per date
+          bulkSelected.forEach(key => {
+            const dt = new Date(key + 'T09:00:00');
+            const attendanceStudents = students.map(s => ({ ...s, status: presentRolls.includes(s.roll || s.id) ? status : 'absent' }));
+            const rec = { classId: `section-${section}`, className: `Section ${section}`, date: dt.toISOString(), qrCode: '', students: attendanceStudents };
+            store.push(rec);
+            // persist per-section/date/subject payload
+            persistSectionAttendance(section, presentRolls, dt.toISOString().slice(0,10));
+          });
+
+          try { localStorage.setItem(LS_KEYS.attendance, JSON.stringify(store)); } catch(e) {}
+          loadAttendance(); renderRecentAttendance(); showNotification('Bulk attendance saved for Section ' + section, 'success');
+          bulkModal.style.display = 'none';
+          return;
+        }
+
+        // classId flow (existing behavior) - support All students for classData as well
+        const classInfo = classData[classId];
+        if(!classInfo){ showNotification('Invalid class selected', 'warning'); return; }
+        if(studentVal === 'ALL'){
+          // mark all students present/absent
+          bulkSelected.forEach(key => {
+            const dt = new Date(key + 'T09:00:00');
+            const rec = { classId, className: classInfo.name, date: dt.toISOString(), qrCode: '', students: classInfo.students.map(s => ({ ...s, status: status })) };
+            store.push(rec);
+            // also persist per-section payload if we can derive a section
+            const section = mapClassIdToSection(classId);
+            if(section){ const presentRolls = classInfo.students.map(s=>s.roll); persistSectionAttendance(section, presentRolls, dt.toISOString().slice(0,10)); }
+          });
+        } else {
+          const studentId = parseInt(studentVal || '0',10);
+          const student = classInfo.students.find(s=>s.id===studentId);
+          if(!student){ showNotification('Invalid student selection', 'warning'); return; }
+          bulkSelected.forEach(key => {
+            const dt = new Date(key + 'T09:00:00');
+            const rec = { classId, className: classInfo.name, date: dt.toISOString(), qrCode: '', students: classInfo.students.map(s => ({ ...s, status: s.id===studentId ? status : 'absent' })) };
+            store.push(rec);
+            const section = mapClassIdToSection(classId);
+            if(section){ persistSectionAttendance(section, [student.roll], dt.toISOString().slice(0,10)); }
+          });
+        }
+
+        try { localStorage.setItem(LS_KEYS.attendance, JSON.stringify(store)); } catch(e) {}
+        loadAttendance(); renderRecentAttendance(); showNotification('Bulk attendance saved', 'success');
+        bulkModal.style.display = 'none';
+      });
+
+      // QR Scanner functionality
+      document.getElementById('scan-qr-btn')?.addEventListener('click', () => {
+        document.getElementById('qr-scanner-modal').style.display = 'flex';
+        
+        // Initialize scanner
+        scanner = new Html5Qrcode("qr-reader");
+        
+        scanner.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: { width: 250, height: 250 }
+          },
+          (decodedText, decodedResult) => {
+            console.log(`QR Code Scanned: ${decodedText}`);
+            
+            // Process the scanned QR code
+            if (processQRCode(decodedText)) {
+              // Stop scanner and close modal on successful scan
+              scanner.stop().then(() => {
+                document.getElementById('qr-scanner-modal').style.display = 'none';
+              }).catch(err => {
+                console.error("Error stopping the scanner", err);
+              });
+            }
+          },
+          (error) => {
+            // Optional: Handle scan errors
+            // console.warn(`QR scan error: ${error}`);
+          }
+        ).catch(err => {
+          console.error("Unable to start scanning.", err);
+          showNotification("Error: Could not start camera. Please grant permission.", 'warning');
+        });
+      });
+
+      // helper: generate sample students for a section
+      function generateSampleStudents(section, count){
+        const first = ['Aarav','Vivaan','Arjun','Sai','Isha','Sara','Maya','Riya','Kiran','Anita','Rahul','Priya','Kajal','Nikhil','Aria','Rohan','Dev','Ishan','Neha','Karan','Suresh','Meera','Arjun','Kavya','Rohit','Deepak','Sneha','Amit','Pooja','Rahul','Neha','Karan','Shreya','Aditya','Divya'];
+        const last = ['Patel','Sharma','Kumar','Singh','Desai','Mehta','Kapoor','Rao','Nair','Das','Chaudhary','Iyer','Gupta','Bose','Jain','Mishra','Reddy','Joshi','Gupta'];
+        function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+        const out = [];
+        for(let i=1;i<=count;i++){
+          const name = pick(first) + ' ' + pick(last);
+          const roll = `${section}-${String(i).padStart(3,'0')}`;
+          const email = name.toLowerCase().replace(/[^a-z]/g,'') + i + '@example.com';
+          const phone = '9' + Math.floor(100000000 + Math.random()*900000000);
+          out.push({ id: `${section}-${String(i).padStart(3,'0')}`, name, roll, gmail: email, phone });
+        }
+        return out;
+      }
+
+      // Close QR scanner modal
+      document.getElementById('close-scanner-btn')?.addEventListener('click', () => {
+        if (scanner) {
+          scanner.stop().then(() => {
+            console.log("Scanner stopped.");
+          }).catch(err => {
+            console.error("Error stopping the scanner", err);
+          });
+        }
+        document.getElementById('qr-scanner-modal').style.display = 'none';
+      });
+
+      // Send Notes modal handlers
+      document.getElementById('close-send-notes')?.addEventListener('click', ()=>{ document.getElementById('send-notes-modal').style.display='none'; });
+      document.getElementById('send-notes-cancel')?.addEventListener('click', ()=>{ document.getElementById('send-notes-modal').style.display='none'; });
+
+      // Handle sending selected PDF to reports (uses IndexedDB for large files)
+      document.getElementById('send-notes-confirm')?.addEventListener('click', ()=>{
+        const input = document.getElementById('notes-file-input');
+        const status = document.getElementById('send-notes-status');
+        if(!input || !input.files || input.files.length===0){
+          status.style.display='block'; status.textContent='Please choose a PDF file to send.'; return;
+        }
+        const file = input.files[0];
+        if(file.type !== 'application/pdf'){ status.style.display='block'; status.textContent='Only PDF files are accepted.'; return; }
+        status.style.display='block'; status.textContent='Uploading...';
+
+        // Try IndexedDB first (supports large files). If it fails, fallback to dataURL/localStorage (small files only).
+        saveReportToDB(file).then(rpt => {
+          status.textContent = 'Sent to Reports (IndexedDB).';
+          setTimeout(()=>{ document.getElementById('send-notes-modal').style.display='none'; status.style.display='none'; input.value = null; }, 800);
+          showNotification('Notes sent to Reports!', 'success');
+        }).catch(err => {
+          console.warn('IndexedDB save failed, falling back to localStorage', err);
+          // fallback: small files via dataURL into localStorage (may fail for large files)
+          const reader = new FileReader();
+          reader.onload = function(ev){
+            try{
+              const dataUrl = ev.target.result;
+              const rpt = { id: 'rpt-' + Date.now() + '-' + Math.random().toString(36).slice(2,8), name: file.name, date: new Date().toISOString(), dataUrl };
+              let store = [];
+              try{ store = JSON.parse(localStorage.getItem('dpce_reports') || '[]'); }catch(e){ store = []; }
+              store.unshift(rpt);
+              localStorage.setItem('dpce_reports', JSON.stringify(store));
+              status.textContent = 'Sent to Reports (localStorage).';
+              setTimeout(()=>{ document.getElementById('send-notes-modal').style.display='none'; status.style.display='none'; input.value = null; }, 800);
+              showNotification('Notes sent to Reports!', 'success');
+            }catch(e){ console.error(e); status.textContent='Failed to save report.'; }
+          };
+          reader.onerror = function(){ status.style.display='block'; status.textContent='Failed to read file.'; };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      // QR Code Generator Modal
+      const generateQrBtn = document.getElementById('generate-qr-btn');
+      const qrModal = document.getElementById('qr-generator-modal');
+      const closeModalBtn = document.getElementById('close-generator-btn');
+      const classSelector = document.getElementById('class-selector');
+      const generateQrBtnModal = document.getElementById('generate-qr-btn-modal');
+      const copyQrBtn = document.getElementById('copy-qr-btn');
+      const saveAttendanceBtn = document.getElementById('save-attendance-btn');
+      const resetAttendanceBtn = document.getElementById('reset-attendance-btn');
+
+      // Open modal
+      generateQrBtn?.addEventListener('click', () => {
+        qrModal.style.display = 'flex';
+      });
+
+      // Close modal
+      closeModalBtn?.addEventListener('click', () => {
+        qrModal.style.display = 'none';
+      });
+
+      // Class selection change
+      classSelector?.addEventListener('change', (e) => {
+        currentClass = e.target.value;
+        if (currentClass && classData[currentClass]) {
+          loadStudentList(currentClass);
+          generateQRCode(currentClass);
+        } else {
+          document.getElementById('student-list-container').style.display = 'none';
+          document.getElementById('qr-generator').innerHTML = `
+            <div style="font-size: 48px; margin-bottom: 8px;">📱</div>
+            <div style="color: var(--muted); text-align: center; padding: 0 16px;">Select a class to generate QR code</div>
+          `;
+        }
+      });
+
+      // Section selector change -> load students from My Classes
+      const modalSectionSel = document.getElementById('modal-section-selector');
+      // helper: load combined students from multiple sections
+      function loadStudentListFromSections(sections){
+        try{
+          const studentListContainer = document.getElementById('student-list-container');
+          const studentList = document.getElementById('student-list');
+          studentListContainer.style.display = 'block';
+          studentList.innerHTML = '';
+          currentAttendance = {};
+          const combined = [];
+          sections.forEach(section => {
+            // try persisted classes::<SECTION>
+            let raw = localStorage.getItem(`classes::${section}`);
+            let students = null;
+            if(raw){ try{ students = JSON.parse(raw); }catch(e){ students = null; } }
+            if(!students){
+              // try classData fallback
+              const candidateKey = Object.keys(classData).find(k => k.endsWith('-' + section.toLowerCase()));
+              if(candidateKey){ students = classData[candidateKey].students.map(s=>({ name: s.name, roll: s.roll, gmail: s.email, phone: s.phone })); }
+            }
+            if(!students){ students = generateSampleStudents(section, 65); try{ localStorage.setItem(`classes::${section}`, JSON.stringify(students)); }catch(e){} }
+            else if(students.length < 65){
+              const need = 65 - students.length;
+              const extra = generateSampleStudents(section, need);
+              const baseCount = students.length;
+              extra.forEach((eObj, i)=>{
+                const idx = baseCount + i + 1;
+                eObj.id = `${section}-${String(idx).padStart(3,'0')}`;
+                eObj.roll = `${section}-${String(idx).padStart(3,'0')}`;
+              });
+              students = students.concat(extra);
+              try{ localStorage.setItem(`classes::${section}`, JSON.stringify(students)); }catch(e){}
+            }
+            // annotate with section so we can separate later if needed
+            students.forEach(s => { s._section = section; combined.push(s); });
+          });
+          // render combined list
+          combined.forEach((student, idx) => {
+            const sid = student.id || (`${student._section}-${String(idx+1).padStart(3,'0')}`);
+            currentAttendance[sid] = 'absent';
+            const studentDiv = document.createElement('div');
+            studentDiv.className = 'student';
+            studentDiv.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid var(--border); transition: all 0.2s ease;';
+            studentDiv.innerHTML = `
+              <div style="flex: 1;">
+                <div style="font-weight: 600; color: var(--text);">${student.name} <span style="font-weight:400;color:var(--muted);font-size:12px;margin-left:8px">(Section ${student._section})</span></div>
+                <div style="font-size: 12px; color: var(--muted);">Roll: ${student.roll} | ${student.gmail || ''}</div>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button class="attendance-btn present" data-student-id="${sid}" data-student-roll="${student.roll}" style="padding: 6px 12px; background: var(--accent-1); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;">Present</button>
+                <button class="attendance-btn absent" data-student-id="${sid}" data-student-roll="${student.roll}" style="padding: 6px 12px; background: var(--accent-3); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;">Absent</button>
+              </div>
+            `;
+            studentList.appendChild(studentDiv);
+          });
+          updateAttendanceSummary();
+        }catch(e){ console.warn('loadStudentListFromSections', e); }
+      }
+
+      modalSectionSel?.addEventListener('change', (e)=>{
+        const sec = e.target.value;
+        if(sec) {
+          // clear class-specific selection
+          const classSel = document.getElementById('class-selector'); if(classSel) classSel.value = '';
+          if(sec === 'ALL'){
+            loadStudentListFromSections(['A','B','C','D','E']);
+          } else {
+            loadStudentListFromSection(sec);
+          }
+        } else {
+          document.getElementById('student-list-container').style.display = 'none';
+        }
+      });
+
+      // Generate QR button
+      generateQrBtnModal?.addEventListener('click', () => {
+        if (currentClass) {
+          const code = generateQRCode(currentClass);
+          showNotification(`QR Code generated for ${classData[currentClass].name}`, 'success');
+        } else {
+          showNotification('Please select a class first', 'warning');
+        }
+      });
+
+      // Copy QR Code
+      copyQrBtn?.addEventListener('click', () => {
+        if (currentQRCode) {
+          navigator.clipboard.writeText(currentQRCode).then(() => {
+            showNotification('QR Code copied to clipboard!', 'success');
+          }).catch(() => {
+            showNotification('Failed to copy QR Code', 'warning');
+          });
+        } else {
+          showNotification('No QR Code generated yet', 'warning');
+        }
+      });
+
+      // Save attendance (supports classId-based or section-based modal)
+      saveAttendanceBtn.addEventListener('click', () => {
+        const modalSection = document.getElementById('modal-section-selector')?.value;
+        const dateISO = (document.getElementById('qr-date')?.value) || new Date().toISOString().slice(0,10);
+        const subject = (document.getElementById('qr-subject')?.value) || QR_SUBJECTS[0];
+        if(modalSection){
+          // build attendance record from persisted My Classes students
+          try{
+            const raw = localStorage.getItem(`classes::${modalSection}`);
+            if(!raw){ showNotification('No students found for section ' + modalSection, 'warning'); return; }
+            const students = JSON.parse(raw);
+            const attendanceRecord = {
+              classId: `section-${modalSection}`,
+              className: `Section ${modalSection}`,
+              date: dateISO,
+              subject,
+              qrCode: currentQRCode || '',
+              students: students.map((s, idx) => ({ ...s, status: currentAttendance[idx+1] || 'absent' }))
+            };
+            // persist in dpce_attendance_records
+            let prev = [];
+            try{ prev = JSON.parse(localStorage.getItem(LS_KEYS.attendance) || '[]'); }catch(e){ prev = []; }
+            prev.push(attendanceRecord);
+            try{ localStorage.setItem(LS_KEYS.attendance, JSON.stringify(prev)); }catch(e){}
+            // also persist per-section/date/subject payload
+            const payload = {};
+            attendanceRecord.students.forEach(s => { if(s.status==='present'){ const variants = normalizeRollVariants(s.roll||''); variants.forEach(r=>payload[r]=true); } });
+            try{ localStorage.setItem(`attendance::${modalSection}::${dateISO}::${subject}`, JSON.stringify(payload)); }catch(e){}
+            loadAttendance(); renderRecentAttendance();
+            showNotification(`Attendance saved for Section ${modalSection}`, 'success');
+            return;
+          }catch(e){ console.warn(e); showNotification('Failed to save', 'warning'); return; }
+        }
+        // fallback to classId flow
+        if (currentClass && Object.keys(currentAttendance).length > 0) {
+          saveAttendance();
+        } else {
+          showNotification('No attendance data to save', 'warning');
+        }
+      });
+
+      // Reset attendance
+      resetAttendanceBtn?.addEventListener('click', () => {
+        if (confirm('Are you sure you want to reset all attendance?')) {
+          resetAttendance();
+        }
+      });
+
+      // Handle attendance button clicks (delegated event listener)
+      document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('attendance-btn')) {
+          const studentId = parseInt(e.target.dataset.studentId);
+          const status = e.target.textContent.toLowerCase();
+          const studentRoll = e.target.dataset.studentRoll;
+          handleAttendanceClick(studentId, status, studentRoll);
+        }
+      });
+
+      // Welcome notification removed per request
+
+      // Mobile sidebar toggle
+      const hamburger = document.getElementById('hamburger');
+      const sidebar = document.getElementById('sidebar');
+      let mobileOpen = false;
+      
+      hamburger?.addEventListener('click', () => {
+        mobileOpen = !mobileOpen;
+        if (window.innerWidth <= 880) {
+          sidebar.classList.toggle('mobile-open', mobileOpen);
+          if (mobileOpen) {
+            const back = document.createElement('div');
+            back.id = 'mobile-backdrop';
+            back.style = 'position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:90';
+            back.addEventListener('click', () => { 
+              mobileOpen = false; 
+              sidebar.classList.remove('mobile-open'); 
+              back.remove();
+            });
+            document.body.appendChild(back);
+          } else {
+            const existing = document.getElementById('mobile-backdrop'); 
+            if (existing) existing.remove();
+          }
+        }
+      });
+
+      // Close modals on escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          // Close QR generator modal
+          if (qrModal.style.display === 'flex') {
+            qrModal.style.display = 'none';
+          }
+          
+          // Close QR scanner modal
+          const scannerModal = document.getElementById('qr-scanner-modal');
+          if (scannerModal && scannerModal.style.display === 'flex') {
+            if (scanner) {
+              scanner.stop().catch(() => {});
+            }
+            scannerModal.style.display = 'none';
+          }
+          // Close notes modal
+          const notesModal = document.getElementById('notes-modal');
+          if (notesModal && notesModal.style.display === 'flex') {
+            notesModal.style.display = 'none';
+          }
+        }
+      });
+
+      // ---------- TIMETABLE (Teacher editable; Student reads) ----------
+      function getTodayKey() { return new Date().getDay(); }
+      function loadTimetable() {
+        try { return JSON.parse(localStorage.getItem(LS_KEYS.timetable) || 'null') || defaultTimetable; } catch(e){ return defaultTimetable; }
+      }
+      function saveTimetable(data) {
+        try { localStorage.setItem(LS_KEYS.timetable, JSON.stringify(data)); } catch(e) {}
+      }
+      function renderDailyTimetable() {
+        const divisionSelector = document.getElementById('divisionSelector');
+        const divVal = divisionSelector ? divisionSelector.value : 'A';
+        const day = getTodayKey();
+        const data = loadTimetable();
+        const today = data[divVal]?.[day] || { day: new Date().toLocaleDateString(undefined,{weekday:'long'}), schedule: [] };
+        const heading = document.getElementById('todayScheduleDay');
+        const container = document.getElementById('scheduleContainer');
+        if (heading) heading.innerText = `${today.day}'s Class Timings (Division ${divVal})`;
+        if (container) {
+          container.innerHTML = '';
+          (today.schedule||[]).forEach(slot => {
+            const slotDiv = document.createElement('div');
+            slotDiv.className = 'slot';
+            if (slot.isBreak) slotDiv.style.background = 'var(--glass)';
+            slotDiv.innerHTML = `<div class="time">${slot.time}</div><div class="sub">${slot.subject}</div>`;
+            container.appendChild(slotDiv);
+          });
+        }
+      }
+      // Seed timetable if empty with a minimal sample for today A/B/C
+      (function seedTimetableOnce(){
+        const data = loadTimetable();
+        const day = getTodayKey();
+        ['A','B','C'].forEach(div=>{
+          if (!data[div]) data[div] = {};
+          if (!data[div][day]) data[div][day] = {
+            day: new Date().toLocaleDateString(undefined,{weekday:'long'}),
+            schedule: [
+              { time: '09:00 - 10:00', subject: 'M-I' },
+              { time: '10:00 - 11:00', subject: 'PHY' },
+              { time: '11:00 - 11:15', subject: 'LUNCH', isBreak: true }
+            ]
+          };
+        });
+        saveTimetable(data);
+      })();
+
+      renderDailyTimetable();
+      document.getElementById('divisionSelector')?.addEventListener('change', renderDailyTimetable);
+      document.getElementById('editTimetableBtn')?.addEventListener('click', openEditTimetableModal);
+
+      // Event handlers for Edit Timetable Modal
+      document.getElementById('edit-division')?.addEventListener('change', renderEditPeriods);
+      document.getElementById('edit-day')?.addEventListener('change', renderEditPeriods);
+      document.getElementById('add-period-btn')?.addEventListener('click', addPeriodToEdit);
+      document.getElementById('close-edit-timetable')?.addEventListener('click', closeEditTimetableModal);
+      document.getElementById('cancel-timetable-btn')?.addEventListener('click', closeEditTimetableModal);
+      document.getElementById('save-timetable-btn')?.addEventListener('click', saveEditedTimetable);
+      
+      // Delegate event listeners for remove buttons
+      document.getElementById('edit-periods-container')?.addEventListener('click', (e) => {
+        if (e.target.classList.contains('remove-period')) {
+          const idx = parseInt(e.target.getAttribute('data-idx'));
+          removePeriodFromEdit(idx);
+        }
+      });
+
+      // Modal backdrop click closes modal
+      document.getElementById('edit-timetable-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'edit-timetable-modal') closeEditTimetableModal();
+      });
+
+      // ---------- NOTES APP ----------
+      function loadNotes() {
+        try {
+          const raw = localStorage.getItem('dpce_notes');
+          notes = raw ? JSON.parse(raw) : [];
+        } catch(e) {
+          notes = [];
+        }
+      }
+
+      function persistNotes() {
+        try { localStorage.setItem('dpce_notes', JSON.stringify(notes)); } catch(e) {}
+      }
+
+      function renderNotesList(filterText = '', sort = 'updated-desc') {
+        const list = document.getElementById('notes-list');
+        if (!list) return;
+        const needle = filterText.trim().toLowerCase();
+        let items = notes.map(n => ({...n}));
+        if (needle) {
+          items = items.filter(n => (n.title||'').toLowerCase().includes(needle) || (n.content||'').toLowerCase().includes(needle) || (n.tags||[]).join(',').toLowerCase().includes(needle));
+        }
+        // sort
+        const by = {
+          'updated-desc': (a,b) => (b.updatedAt||0) - (a.updatedAt||0),
+          'updated-asc': (a,b) => (a.updatedAt||0) - (b.updatedAt||0),
+          'created-desc': (a,b) => (b.createdAt||0) - (a.createdAt||0),
+          'created-asc': (a,b) => (a.createdAt||0) - (b.createdAt||0),
+          'title-asc': (a,b) => (a.title||'').localeCompare(b.title||''),
+          'title-desc': (a,b) => (b.title||'').localeCompare(a.title||'')
+        }[sort];
+        items.sort(by);
+        // pinned first
+        items.sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0));
+
+        list.innerHTML = '';
+        items.forEach(n => {
+          const row = document.createElement('div');
+          row.style.cssText = `padding:10px; border:1px solid var(--border); border-radius:10px; cursor:pointer; background:${n.color||'var(--surface)'}; display:flex; gap:8px; align-items:center;`;
+          row.dataset.noteId = n.id;
+          row.innerHTML = `
+            <div>${n.pinned ? '📌' : '🗒️'}</div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${n.title||'Untitled'}</div>
+              <div class="muted" style="font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${stripHtml(n.content||'').slice(0,80)}</div>
+            </div>
+            <div class="muted" style="font-size:11px;">${formatShortDate(n.updatedAt||n.createdAt)}</div>
+          `;
+          row.addEventListener('click', () => openNote(n.id));
+          list.appendChild(row);
+        });
+      }
+
+      function stripHtml(html) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html;
+        return tmp.textContent || tmp.innerText || '';
+      }
+
+      function formatShortDate(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        return d.toLocaleString(undefined, { month:'short', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+      }
+
+      function newNote() {
+        const id = 'n_' + Math.random().toString(36).slice(2,9);
+        const now = Date.now();
+        const note = { id, title:'', content:'', color:'var(--surface)', pinned:false, tags:[], createdAt:now, updatedAt:now };
+        notes.unshift(note);
+        activeNoteId = id;
+        persistNotes();
+        renderNotesList(document.getElementById('notes-search')?.value || '', document.getElementById('notes-sort')?.value || 'updated-desc');
+        bindEditorTo(id);
+      }
+
+      function openNote(id) {
+        activeNoteId = id;
+        bindEditorTo(id);
+      }
+
+      function bindEditorTo(id) {
+        const note = notes.find(n => n.id === id);
+        if (!note) return;
+        const title = document.getElementById('note-title');
+        const tags = document.getElementById('note-tags');
+        const color = document.getElementById('note-color');
+        const editor = document.getElementById('note-editor');
+        const pinBtn = document.getElementById('pin-note-btn');
+        title.value = note.title||'';
+        tags.value = (note.tags||[]).join(', ');
+        color.value = toColorInputValue(note.color);
+        editor.innerHTML = note.content||'';
+        editor.style.background = note.color || 'var(--surface)';
+        pinBtn.textContent = note.pinned ? '📌 Pinned' : '📌 Pin';
+      }
+
+      function toColorInputValue(color) {
+        const ctx = document.createElement('canvas').getContext('2d');
+        ctx.fillStyle = color || '#ffffff';
+        return rgbToHex(ctx.fillStyle);
+      }
+
+      function rgbToHex(rgb) {
+        const m = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+        if (!m) return '#ffffff';
+        const r = parseInt(m[1]).toString(16).padStart(2,'0');
+        const g = parseInt(m[2]).toString(16).padStart(2,'0');
+        const b = parseInt(m[3]).toString(16).padStart(2,'0');
+        return `#${r}${g}${b}`;
+      }
+
+      function updateActiveNote(partial) {
+        const note = notes.find(n => n.id === activeNoteId);
+        if (!note) return;
+        Object.assign(note, partial, { updatedAt: Date.now() });
+        persistNotes();
+        renderNotesList(document.getElementById('notes-search')?.value || '', document.getElementById('notes-sort')?.value || 'updated-desc');
+      }
+
+      function deleteActiveNote() {
+        if (!activeNoteId) return;
+        const idx = notes.findIndex(n => n.id === activeNoteId);
+        if (idx >= 0) {
+          notes.splice(idx,1);
+          activeNoteId = null;
+          persistNotes();
+          renderNotesList(document.getElementById('notes-search')?.value || '', document.getElementById('notes-sort')?.value || 'updated-desc');
+          // clear editor
+          document.getElementById('note-title').value = '';
+          document.getElementById('note-tags').value = '';
+          const editor = document.getElementById('note-editor');
+          editor.innerHTML = '';
+          editor.style.background = 'var(--surface)';
+        }
+      }
+
+      // Toolbar actions
+      function exec(cmd, value = null) {
+        document.execCommand(cmd, false, value);
+        const editor = document.getElementById('note-editor');
+        updateActiveNote({ content: editor.innerHTML });
+      }
+
+      function insertChecklist() {
+        const editor = document.getElementById('note-editor');
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0) { editor.focus(); }
+        const ul = document.createElement('ul');
+        ul.style.listStyle = 'none';
+        ul.style.paddingLeft = '0';
+        const li = document.createElement('li');
+        li.innerHTML = `<input type="checkbox" /> <span>Task</span>`;
+        ul.appendChild(li);
+        document.execCommand('insertHTML', false, ul.outerHTML);
+        updateActiveNote({ content: editor.innerHTML });
+      }
+
+      function openNotesModal() {
+        const modal = document.getElementById('notes-modal');
+        modal.style.display = 'flex';
+      }
+
+      // Notes event bindings
+      loadNotes();
+      renderNotesList();
+
+      document.getElementById('open-notes-fab')?.addEventListener('click', openNotesModal);
+      document.getElementById('close-notes-btn')?.addEventListener('click', () => {
+        document.getElementById('notes-modal').style.display = 'none';
+      });
+      document.getElementById('new-note-btn')?.addEventListener('click', newNote);
+      document.getElementById('notes-search')?.addEventListener('input', (e) => {
+        renderNotesList(e.target.value, document.getElementById('notes-sort')?.value || 'updated-desc');
+      });
+      document.getElementById('notes-sort')?.addEventListener('change', (e) => {
+        renderNotesList(document.getElementById('notes-search')?.value || '', e.target.value);
+      });
+      document.getElementById('note-title')?.addEventListener('input', (e) => {
+        updateActiveNote({ title: e.target.value });
+      });
+      document.getElementById('note-tags')?.addEventListener('input', (e) => {
+        const tags = e.target.value.split(',').map(t => t.trim()).filter(Boolean);
+        updateActiveNote({ tags });
+      });
+      document.getElementById('note-color')?.addEventListener('input', (e) => {
+        const color = e.target.value;
+        const editor = document.getElementById('note-editor');
+        editor.style.background = color;
+        updateActiveNote({ color });
+      });
+      document.getElementById('pin-note-btn')?.addEventListener('click', () => {
+        const n = notes.find(n => n.id === activeNoteId);
+        if (!n) return;
+        n.pinned = !n.pinned;
+        updateActiveNote({ pinned: n.pinned });
+        bindEditorTo(activeNoteId);
+      });
+      document.getElementById('delete-note-btn')?.addEventListener('click', () => {
+        if (confirm('Delete this note?')) deleteActiveNote();
+      });
+      // Toolbar buttons
+      document.querySelectorAll('.ntb[data-cmd]')?.forEach(btn => {
+        btn.addEventListener('click', () => exec(btn.getAttribute('data-cmd')));
+      });
+      document.getElementById('checkbox-list-btn')?.addEventListener('click', insertChecklist);
+      document.getElementById('link-btn')?.addEventListener('click', () => {
+        const url = prompt('Enter URL');
+        if (url) exec('createLink', url);
+      });
+      document.getElementById('text-color')?.addEventListener('input', (e) => exec('foreColor', e.target.value));
+      document.getElementById('hilite-color')?.addEventListener('input', (e) => exec('hiliteColor', e.target.value));
+      document.getElementById('clear-format-btn')?.addEventListener('click', () => exec('removeFormat'));
+      // Editor input autosave
+      const editorEl = document.getElementById('note-editor');
+      let saveTimer = null;
+      editorEl?.addEventListener('input', () => {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => updateActiveNote({ content: editorEl.innerHTML }), 300);
+      });
+      // Export/Import
+      document.getElementById('export-notes-btn')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(notes, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'notes-export.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      document.getElementById('import-notes-btn')?.addEventListener('click', () => {
+        document.getElementById('import-notes-input').click();
+      });
+      document.getElementById('import-notes-input')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const text = await file.text();
+        try {
+          const data = JSON.parse(text);
+          if (Array.isArray(data)) {
+            notes = data;
+            persistNotes();
+            renderNotesList();
+            showNotification('Notes imported successfully', 'success');
+          } else {
+            showNotification('Invalid import file', 'warning');
+          }
+        } catch(err) {
+          showNotification('Failed to import notes', 'warning');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

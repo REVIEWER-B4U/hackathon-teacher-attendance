@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Classes - Teacher Dashboard</title>
+  <style>
+    :root{--sidebar-w:240px;--bg-a:#0a0e1a;--bg-b:#141b2d;--surface:rgba(255,255,255,0.05);--muted:#94a3b8;--card-shadow:rgba(0,0,0,0.4);--accent-1:linear-gradient(135deg,#10b981 0%, #059669 100%);--accent-2:linear-gradient(135deg,#3b82f6 0%, #1d4ed8 100%);--accent-3:linear-gradient(135deg,#f59e0b 0%, #d97706 100%);--accent-4:linear-gradient(135deg,#8b5cf6 0%, #7c3aed 100%);--glass:rgba(255,255,255,0.04);--text:#f1f5f9;--text-secondary:#cbd5e1;--border:rgba(255,255,255,0.08);--hover:rgba(255,255,255,0.06)}
+    .light-theme{--bg-a:#fefefe;--bg-b:#f8fafc;--surface:rgba(15,23,42,0.03);--muted:#64748b;--card-shadow:rgba(15,23,42,0.08);--accent-1:linear-gradient(135deg,#059669 0%, #047857 100%);--accent-2:linear-gradient(135deg,#2563eb 0%, #1d4ed8 100%);--accent-3:linear-gradient(135deg,#d97706 0%, #b45309 100%);--accent-4:linear-gradient(135deg,#7c3aed 0%, #6d28d9 100%);--glass:rgba(15,23,42,0.02);--text:#0f172a;--text-secondary:#475569;--border:rgba(15,23,42,0.08);--hover:rgba(15,23,42,0.04)}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial}
+    html,body{height:100%}
+    body{min-height:100vh;height:100vh;background:linear-gradient(180deg,var(--bg-a), var(--bg-b));color:var(--text);display:flex;transition:background .35s ease, color .35s ease;overflow:hidden}
+    .sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--bg-b);padding:24px 20px;border-right:1px solid var(--border);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:8px;box-shadow:2px 0 10px rgba(0,0,0,0.1)}
+    .brand{font-weight:700;letter-spacing:.2px;font-size:18px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+    .logo{width:40px;height:40px;border-radius:12px;background:var(--accent-3);display:inline-block;box-shadow:0 4px 12px rgba(245,158,11,0.3)}
+    nav{margin-top:16px;flex:1;overflow:auto}
+    .nav-item{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:12px;color:var(--muted);text-decoration:none;cursor:pointer;transition:all .2s ease;user-select:none;margin-bottom:4px;font-weight:500}
+    .nav-item:hover{background:var(--hover);color:var(--text);transform:translateX(4px);box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+    .nav-item.active{background:var(--accent-3);color:#fff;box-shadow:0 4px 16px rgba(245,158,11,0.3);transform:translateX(4px)}
+    .nav-label{font-size:15px}
+    .sidebar .bottom{margin-top:auto;font-size:13px;color:var(--muted)}
+    .main{flex:1;display:flex;flex-direction:column;min-height:100vh;overflow-y:auto;overflow-x:hidden}
+    .topbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:12px 28px;background:var(--bg-a);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;backdrop-filter:blur(12px)}
+    .hamburger{display:none;width:44px;height:44px;border-radius:10px;background:var(--glass);border:none;color:var(--text);align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+    .topbar-left{display:flex;align-items:center;gap:12px}
+    .topbar-right{display:flex;align-items:center;gap:12px}
+    .icon-btn{width:44px;height:44px;border-radius:12px;background:var(--glass);display:flex;align-items:center;justify-content:center;border:0;cursor:pointer;color:var(--text);transition:all .2s ease;border:1px solid var(--border)}
+    .avatar{width:44px;height:44px;border-radius:50%;border:2px solid var(--border);background:var(--accent-3);display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;color:#fff;font-size:16px}
+    .content-wrapper{width:100%;max-width:1200px;margin:24px auto;padding:0 24px 40px;flex:1}
+    .greeting{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+    .card{background:var(--surface);padding:24px;border-radius:16px;box-shadow:0 4px 20px var(--card-shadow);border:1px solid var(--border);backdrop-filter:blur(8px)}
+    .muted{color:var(--muted)}
+    .sidebar.mobile-open{display:flex}
+    /* student info modal styles (overlay, blur, animations) */
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:120;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+    .modal.open{display:flex}
+    .modal-card{background:linear-gradient(180deg, rgba(10,14,26,0.98), rgba(20,27,45,0.98));color:var(--text);width:760px;max-width:96%;border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 20px 50px rgba(2,6,23,0.7);transform:translateY(12px);opacity:0;transition:transform .22s cubic-bezier(.2,.9,.3,1),opacity .22s ease}
+    .modal.open .modal-card{transform:translateY(0);opacity:1}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+    .info-row{background:var(--surface);padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.02)}
+    .more-btn{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:6px 10px;border-radius:8px;border:1px solid var(--border);cursor:pointer}
+    .more-btn:focus{outline:3px solid rgba(99,102,241,0.12);outline-offset:2px}
+    /* Force dropdown text to black for readability */
+    select, select option { color:#000 !important; background:#fff !important; }
+    @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+    @media (max-width:880px){.sidebar{display:none;position:fixed;left:0;top:0;z-index:60;height:100vh}.hamburger{display:flex}.content-wrapper{max-width:100%;padding:0 12px 60px}.sidebar.mobile-open{display:flex;width:80%;max-width:320px;box-shadow:2px 0 20px rgba(0,0,0,0.35)}}
+  </style>
+</head>
+<body>
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" aria-label="Main sidebar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <div style="font-size:15px;font-weight:700;color:var(--text)">Dr. Sarah Johnson</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">Teacher ID: T12345</div>
+      </div>
+    </div>
+    <nav>
+      <a class="nav-item" data-section="dashboard" href="../teacher dashboard/index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 13h4v8H3zM8.5 3h4v18h-4zM17 8h4v13h-4z" fill="currentColor" opacity="0.9"/></svg>
+        <div class="nav-label">Dashboard</div>
+      </a>
+      <!-- Attendance link removed -->
+      <a class="nav-item" data-section="classes" href="index.html" aria-current="page">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2a7 7 0 017 7c0 5-7 13-7 13S5 14 5 9a7 7 0 017-7z" fill="currentColor" opacity="0.9"/></svg>
+        <div class="nav-label">My Classes</div>
+      </a>
+      <!-- Students section removed -->
+      <a class="nav-item" data-section="grades" href="../teacher grades/index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 3h10v2H7zM7 7h10v2H7zM7 11h10v2H7z" fill="currentColor" opacity="0.9"/></svg>
+        <div class="nav-label">Grades</div>
+      </a>
+      <a class="nav-item" data-section="reports" href="../teacher reports/index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8z" fill="currentColor" opacity="0.9"/></svg>
+        <div class="nav-label">Reports</div>
+      </a>
+      <a class="nav-item" data-section="settings" href="../teacher setting/index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8z" fill="currentColor" opacity="0.9"/></svg>
+        <div class="nav-label">Settings</div>
+      </a>
+    </nav>
+    <div class="bottom muted">
+      © <span id="year"></span> DPCE Teacher Portal
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" aria-label="Open menu">☰</button>
+        <div style="display:flex;flex-direction:column;">
+          <div style="font-weight:700">My Classes</div>
+          <div style="font-size:12px;color:var(--muted)">Manage class schedules and sections</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">🌓</button>
+        <div style="position:relative">
+          <div class="avatar" id="avatarBtn" title="Account menu" aria-label="Account">SJ</div>
+        </div>
+      </div>
+    </header>
+    <main class="content-wrapper">
+      <div class="greeting">
+        <div>
+          <h1>My Classes</h1>
+          <p class="muted">Click a section to view students. Use Add Student to append a new record.</p>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="muted">Sections (First Year)</div>
+        <div id="sectionsContainer" style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+          <div class="section-box" data-section="A" tabindex="0" role="button" aria-pressed="false">First Year - A</div>
+          <div class="section-box" data-section="B" tabindex="0" role="button" aria-pressed="false">First Year - B</div>
+          <div class="section-box" data-section="C" tabindex="0" role="button" aria-pressed="false">First Year - C</div>
+          <div class="section-box" data-section="D" tabindex="0" role="button" aria-pressed="false">First Year - D</div>
+          <div class="section-box" data-section="E" tabindex="0" role="button" aria-pressed="false">First Year - E</div>
+        </div>
+      </section>
+
+      <section class="card" id="studentsPanel" style="margin-top:16px;display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="muted" id="studentsTitle">Students — Section A</div>
+          <div>
+            <button id="addStudentBtn" class="btn">Add Student</button>
+            <button id="closePanelBtn" class="btn" style="margin-left:8px">Close</button>
+          </div>
+        </div>
+        <div style="margin-top:12px;overflow:auto;max-height:420px">
+          <table style="width:100%;border-collapse:collapse">
+            <thead>
+              <tr style="text-align:left;border-bottom:1px solid var(--muted)">
+                <th style="padding:8px">Name</th>
+                <th style="padding:8px">Roll No</th>
+                <th style="padding:8px">Email</th>
+                <th style="padding:8px">Phone</th>
+                <th style="padding:8px">Course</th>
+                  <th style="padding:8px">Year</th>
+                  <th style="padding:8px">Info</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Student Info Modal -->
+      <div id="studentInfoModal" class="modal" role="dialog" aria-hidden="true">
+        <div class="modal-card" role="document">
+          <div class="modal-header">
+            <h3 id="infoName">Student Info</h3>
+            <div>
+              <button id="generateGradesBtn" class="more-btn" title="Generate sample grades">Generate Grades</button>
+              <button id="closeInfoBtn" class="more-btn" style="margin-left:8px">Close</button>
+            </div>
+          </div>
+          <div class="info-grid">
+            <div class="info-row"><strong>Roll</strong><div id="infoRoll"></div></div>
+            <div class="info-row"><strong>Section</strong><div id="infoSection"></div></div>
+            <div class="info-row"><strong>Course</strong><div id="infoCourse"></div></div>
+            <div class="info-row"><strong>Year</strong><div id="infoYear"></div></div>
+            <div class="info-row"><strong>Email</strong><div id="infoEmail"></div></div>
+            <div class="info-row"><strong>Phone</strong><div id="infoPhone"></div></div>
+          </div>
+          <div style="margin-top:12px">
+            <h4 style="margin:6px 0">Attendance Summary</h4>
+            <div id="attendanceSummary" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+          </div>
+          <div style="margin-top:12px">
+            <h4 style="margin:6px 0">Grades</h4>
+            <div id="gradesSummary" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Student Modal -->
+      <div id="addStudentModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);align-items:center;justify-content:center">
+        <div style="background:var(--bg);padding:18px;border-radius:8px;width:420px;max-width:96%">
+          <h3 style="margin:0 0 8px 0">Add Student</h3>
+          <form id="addStudentForm">
+            <div style="display:flex;gap:8px;margin-bottom:8px">
+              <input name="name" placeholder="Full name" required style="flex:1;padding:8px" />
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:8px">
+              <input name="roll" placeholder="Roll no" required style="flex:1;padding:8px" />
+              <input name="gmail" placeholder="Gmail (example@gmail.com)" required style="flex:1;padding:8px" />
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:8px">
+              <input name="phone" placeholder="Phone" required style="flex:1;padding:8px" />
+              <input name="course" placeholder="Course" required style="flex:1;padding:8px" />
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center">
+              <label style="margin:0">Year:</label>
+              <select name="year" required style="flex:1;padding:8px">
+                <option value="First Year">First Year</option>
+                <option value="Second Year">Second Year</option>
+                <option value="Third Year">Third Year</option>
+              </select>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px">
+              <button type="button" id="cancelAddBtn" class="btn">Cancel</button>
+              <button type="submit" class="btn btn-primary">Add</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </main>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded',()=>{
+      function applySavedTheme(){try{const saved=localStorage.getItem('theme');document.body.classList.toggle('light-theme',saved==='light')}catch(e){}}
+      applySavedTheme();
+      document.getElementById('themeToggle')?.addEventListener('click',()=>{document.body.classList.toggle('light-theme');try{localStorage.setItem('theme',document.body.classList.contains('light-theme')?'light':'dark')}catch(e){}});
+      document.getElementById('year').innerText=new Date().getFullYear();
+      const sidebar=document.getElementById('sidebar');
+      document.getElementById('hamburger')?.addEventListener('click',()=>{sidebar.classList.toggle('mobile-open')});
+      function getSectionFromPath(){
+        const p = decodeURIComponent(location.pathname).toLowerCase();
+        if(p.includes('/teacher dashboard/')) return 'dashboard';
+        if(p.includes('/teacher attendance/')) return 'attendance';
+        if(p.includes('/teacher classes/')) return 'classes';
+        // students section removed
+        if(p.includes('/teacher grades/')) return 'grades';
+        if(p.includes('/teacher reports/')) return 'reports';
+        if(p.includes('/teacher setting/')) return 'settings';
+        const filename = p.split('/').pop();
+        const filenameMap = {'attendance.html':'attendance','classes.html':'classes','students.html':'students','grades.html':'grades','reports.html':'reports','settings.html':'settings','index.html':'dashboard'};
+        return filenameMap[filename] || 'classes';
+      }
+      const sec = getSectionFromPath();
+      document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+      const active = document.querySelector(`.nav-item[data-section="${sec}"]`);
+      if(active){ active.classList.add('active'); active.setAttribute('aria-current','page'); }
+
+      // --- Classes / Students UI ---
+      const SECTION_IDS = ['A','B','C','D','E'];
+      const sectionsData = {}; // map section -> array of students
+      let currentSection = 'A';
+
+      const studentsPanel = document.getElementById('studentsPanel');
+      const studentsTitle = document.getElementById('studentsTitle');
+      const studentTableBody = document.getElementById('studentTableBody');
+      const addStudentModal = document.getElementById('addStudentModal');
+      const addStudentForm = document.getElementById('addStudentForm');
+
+      function randomFrom(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+      function randomName(){
+        const first = ['Aarav','Vivaan','Arjun','Sai','Isha','Sara','Maya','Riya','Kiran','Anita','Rahul','Priya','Kajal','Nikhil','Aria','Rohan','Dev','Ishan','Neha','Karan'];
+        const last = ['Patel','Sharma','Kumar','Singh','Desai','Mehta','Kapoor','Rao','Nair','Das','Chaudhary','Iyer','Gupta','Bose','Jain','Mishra'];
+        return randomFrom(first) + ' ' + randomFrom(last);
+      }
+      function randomPhone(){ return '9' + String(Math.floor(100000000 + Math.random()*900000000)); }
+      function sanitizeForEmail(name, suffix){ return name.toLowerCase().replace(/[^a-z]/g,'') + (suffix||'') + '@example.com'; }
+
+      function createRandomStudent(section, idx){
+        const name = randomName();
+        const roll = `${section}-${String(idx).padStart(3,'0')}`;
+        return { name, roll, gmail: sanitizeForEmail(name, idx), phone: randomPhone(), course: 'BSc', year: 'First Year' };
+      }
+
+      function ensureStudents(section){
+        // try load from localStorage first
+        if(!sectionsData[section]){
+          try{
+            const raw = localStorage.getItem(`classes::${section}`);
+            if(raw){
+              sectionsData[section] = JSON.parse(raw);
+            }
+          }catch(e){}
+        }
+        if(!sectionsData[section]){
+          sectionsData[section] = [];
+          for(let i=1;i<=65;i++) sectionsData[section].push(createRandomStudent(section,i));
+          // persist generated list
+          try{ localStorage.setItem(`classes::${section}`, JSON.stringify(sectionsData[section])); }catch(e){}
+        }
+      }
+
+      function renderStudents(section){
+        ensureStudents(section);
+        currentSection = section;
+        studentsTitle.innerText = `Students — Section ${section}`;
+        studentTableBody.innerHTML = '';
+        const list = sectionsData[section];
+        list.forEach(s=>{
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td style="padding:8px">${s.name}</td><td style="padding:8px">${s.roll}</td><td style="padding:8px">${s.gmail}</td><td style="padding:8px">${s.phone}</td><td style="padding:8px">${s.course}</td><td style="padding:8px">${s.year}</td><td style="padding:8px"><button class="more-btn" data-roll="${s.roll}" data-section="${section}">More info</button></td>`;
+          studentTableBody.appendChild(tr);
+        });
+        studentsPanel.style.display = 'block';
+        // focus on panel for accessibility
+        studentsPanel.scrollIntoView({behavior:'smooth'});
+
+        // wire up more-info buttons
+        studentTableBody.querySelectorAll('.more-btn').forEach(b=>{
+          b.addEventListener('click',()=>{ showStudentInfo(b.dataset.section, b.dataset.roll); });
+        });
+      }
+
+      // wire up section boxes
+      document.querySelectorAll('.section-box').forEach(el=>{
+        el.style.padding = '16px'; el.style.borderRadius = '10px'; el.style.background = 'var(--glass)'; el.style.cursor = 'pointer'; el.style.minWidth = '140px'; el.style.textAlign='center'; el.style.fontWeight='600';
+        el.addEventListener('click',()=>{ renderStudents(el.dataset.section); });
+        el.addEventListener('keydown',(e)=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); renderStudents(el.dataset.section); } });
+      });
+
+      document.getElementById('closePanelBtn')?.addEventListener('click',()=>{ studentsPanel.style.display='none'; });
+
+      document.getElementById('addStudentBtn')?.addEventListener('click',()=>{ addStudentModal.style.display='flex'; addStudentForm.reset(); addStudentForm.elements['name'].focus(); });
+      document.getElementById('cancelAddBtn')?.addEventListener('click',()=>{ addStudentModal.style.display='none'; });
+
+      addStudentForm?.addEventListener('submit',(ev)=>{
+        ev.preventDefault();
+        const f = ev.target;
+        const student = {
+          name: f.elements['name'].value.trim(),
+          roll: f.elements['roll'].value.trim(),
+          gmail: f.elements['gmail'].value.trim(),
+          phone: f.elements['phone'].value.trim(),
+          course: f.elements['course'].value.trim(),
+          year: f.elements['year'].value
+        };
+        if(!student.name || !student.roll){ alert('Name and roll are required'); return; }
+        ensureStudents(currentSection);
+        sectionsData[currentSection].push(student);
+        // persist the new student into localStorage for this section
+        try{ localStorage.setItem(`classes::${currentSection}`, JSON.stringify(sectionsData[currentSection])); }catch(e){}
+        addStudentModal.style.display='none';
+        renderStudents(currentSection);
+      });
+
+      // initialize first section
+      ensureStudents('A');
+      // keep sections minimized until clicked; optionally pre-open A
+      // renderStudents('A');
+
+      // --- Student Info modal logic ---
+      const infoModal = document.getElementById('studentInfoModal');
+      const infoName = document.getElementById('infoName');
+      const infoRoll = document.getElementById('infoRoll');
+      const infoSection = document.getElementById('infoSection');
+      const infoCourse = document.getElementById('infoCourse');
+      const infoYear = document.getElementById('infoYear');
+      const infoEmail = document.getElementById('infoEmail');
+      const infoPhone = document.getElementById('infoPhone');
+      const attendanceSummary = document.getElementById('attendanceSummary');
+      const gradesSummary = document.getElementById('gradesSummary');
+      const closeInfoBtn = document.getElementById('closeInfoBtn');
+      const generateGradesBtn = document.getElementById('generateGradesBtn');
+
+      const SUBJECTS = ['FPL','BEE','EM','Math','Physics'];
+
+      function scanAttendancePercent(section, roll){
+        // scan localStorage keys like attendance::SECTION::DATE::SUBJECT
+        const counts = {};
+        const totals = {};
+        for(let k=0;k<localStorage.length;k++){
+          const key = localStorage.key(k);
+          if(!key) continue;
+          if(!key.startsWith(`attendance::${section}::`)) continue;
+          const parts = key.split('::'); // ['attendance', section, date, subject]
+          if(parts.length<4) continue;
+          const subject = parts[3];
+          try{
+            const payload = JSON.parse(localStorage.getItem(key) || '{}');
+            totals[subject] = (totals[subject]||0)+1;
+            if(payload[roll]) counts[subject] = (counts[subject]||0)+1;
+          }catch(e){}
+        }
+        const result = {};
+        SUBJECTS.forEach(s=>{
+          if(totals[s]) result[s] = Math.round((counts[s]||0)/totals[s]*100);
+          else result[s] = null;
+        });
+        return result;
+      }
+
+      function loadGrades(section, roll){
+        try{ const key = `grades::${section}::${roll}`; const v = localStorage.getItem(key); return v?JSON.parse(v):null; }catch(e){return null}
+      }
+      function saveGrades(section, roll, obj){ try{ localStorage.setItem(`grades::${section}::${roll}`, JSON.stringify(obj)); }catch(e){}
+      }
+
+      // modal helpers: open/close with animation, focus restore, ESC and outside click support
+      let _previouslyFocused = null;
+      function openModal(modal){
+        _previouslyFocused = document.activeElement;
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden','false');
+        document.body.style.overflow = 'hidden';
+        // attach handlers
+        document.addEventListener('keydown', _handleModalKeydown);
+        modal.addEventListener('click', _handleOutsideClick);
+      }
+      function closeModal(modal){
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden','true');
+        document.body.style.overflow = '';
+        document.removeEventListener('keydown', _handleModalKeydown);
+        modal.removeEventListener('click', _handleOutsideClick);
+        if(_previouslyFocused && typeof _previouslyFocused.focus === 'function') _previouslyFocused.focus();
+        _previouslyFocused = null;
+      }
+      function _handleModalKeydown(e){ if(e.key === 'Escape') closeModal(infoModal); }
+      function _handleOutsideClick(e){ if(e.target === infoModal) closeModal(infoModal); }
+
+      function showStudentInfo(section, roll){
+        // find student object
+        ensureStudents(section);
+        const s = sectionsData[section].find(x=>x.roll===roll) || {name:'Unknown',roll, gmail:'-', phone:'-', course:'-', year:'-'};
+        infoName.innerText = s.name;
+        infoRoll.innerText = s.roll;
+        infoSection.innerText = section;
+        infoCourse.innerText = s.course || '-';
+        infoYear.innerText = s.year || '-';
+        infoEmail.innerText = s.gmail || '-';
+        infoPhone.innerText = s.phone || '-';
+
+        // attendance summary
+        const att = scanAttendancePercent(section, roll);
+        attendanceSummary.innerHTML = '';
+        SUBJECTS.forEach(sub=>{
+          const div = document.createElement('div');
+          div.className = 'info-row';
+          div.style.minWidth='120px';
+          div.innerHTML = `<strong>${sub}</strong><div>${att[sub]===null? 'No records' : att[sub] + '% present'}</div>`;
+          attendanceSummary.appendChild(div);
+        });
+
+        // grades
+        const grades = loadGrades(section, roll);
+        gradesSummary.innerHTML = '';
+        if(grades){
+          Object.keys(grades).forEach(sub=>{ const d = document.createElement('div'); d.className='info-row'; d.innerHTML = `<strong>${sub}</strong><div>${grades[sub]}</div>`; gradesSummary.appendChild(d); });
+        } else {
+          gradesSummary.innerHTML = `<div class="info-row">No grades recorded</div>`;
+        }
+
+        // show modal with overlay + focus
+        openModal(infoModal);
+        // focus the close button for keyboard users
+        setTimeout(()=>{ closeInfoBtn.focus(); }, 80);
+
+        // set generate button handler
+        generateGradesBtn.onclick = ()=>{
+          const mock = {};
+          SUBJECTS.forEach(sub=>{ const g = ['A','B','C','D','F'][Math.floor(Math.random()*5)]; mock[sub]=g; });
+          saveGrades(section, roll, mock);
+          showStudentInfo(section, roll); // refresh
+        };
+      }
+
+      closeInfoBtn?.addEventListener('click',()=>{ closeModal(infoModal); });
+
+    });
+  </script>
+  </body>
+  </html>
